@@ -7,7 +7,8 @@ type Row=Record<string,string|number|boolean|null|undefined>;
 const today=new Date().toISOString().slice(0,10);
 function ProductForm({item}:{item?:Row}){
   return <form action={saveFinishedProduct} className="form-stack">{item?.id&&<Hidden name="id" value={String(item.id)}/>}<div className="form-grid">
-    <Field label="Product code" name="code" required defaultValue={item?.code}/><Field label="Product name" name="name" required defaultValue={item?.name}/>
+    {item?<Field label="Product code" name="code" required readOnly defaultValue={item.code}/>:<Field label="Product code" name="code" readOnly defaultValue="Generated automatically"/>}
+    <Field label="Product name" name="name" required defaultValue={item?.name}/>
     <Field label="Category" name="category" defaultValue={item?.category}/><Field label="Part number" name="part_no" defaultValue={item?.part_no}/>
     <Field label="Revision" name="revision" defaultValue={item?.revision}/><Field label="Material grade" name="material_grade" defaultValue={item?.material_grade}/>
     <Field label="Specification / dimensions" name="dimensions" defaultValue={item?.dimensions}/><Field label="Unit" name="unit" required defaultValue={item?.unit}/>

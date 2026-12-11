@@ -63,7 +63,7 @@ export async function saveCalibration(form: FormData) {
 
 export async function saveFinishedProduct(form: FormData) {
   return finish("/erp/finished-goods", "balvi_save_finished_product", {
-    p_company_id: BALVI_COMPANY_ID, p_id: form.get("id") ? number(form,"id") : null, p_code: text(form,"code"), p_name: text(form,"name"),
+    p_company_id: BALVI_COMPANY_ID, p_id: form.get("id") ? number(form,"id") : null, p_code: form.get("id") ? text(form,"code") : null, p_name: text(form,"name"),
     p_description: text(form,"description"), p_category: text(form,"category"), p_part_no: text(form,"part_no"), p_revision: text(form,"revision"),
     p_material_grade: text(form,"material_grade"), p_dimensions: text(form,"dimensions"), p_unit: text(form,"unit"),
     p_weight_per_piece: form.get("weight_per_piece") ? number(form,"weight_per_piece") : null, p_min_stock: number(form,"min_stock"),

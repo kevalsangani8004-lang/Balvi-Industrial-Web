@@ -139,7 +139,7 @@ begin
     perform 1 from public.materials where company_id=p_company_id and id=p_id for update;
     if not found then raise exception 'Material not found'; end if;
     if exists(select 1 from public.material_transactions where company_id=p_company_id and material_id=p_id)
-       and exists(select 1 from public.materials where company_id=p_company_id and id=p_id and opening_quantity<>coalesce(p_opening_quantity,0)) then
+      and exists(select 1 from public.materials where company_id=p_company_id and id=p_id and opening_quantity<>coalesce(p_opening_quantity,0)) then
       raise exception 'Opening balance is locked after movements exist. Use a stock movement to adjust it.';
     end if;
     update public.materials set code=trim(p_code),name=trim(p_name),material_type=coalesce(p_material_type,''),grade=coalesce(p_grade,''),shape=coalesce(p_shape,''),diameter=coalesce(p_diameter,''),thickness=coalesce(p_thickness,''),width=coalesce(p_width,''),length=coalesce(p_length,''),dimensions=coalesce(p_dimensions,''),unit=trim(p_unit),opening_quantity=coalesce(p_opening_quantity,0),minimum_quantity=coalesce(p_minimum_quantity,0),ownership=coalesce(p_ownership,'Company'),owner_party=coalesce(p_owner_party,''),location=coalesce(p_location,''),notes=coalesce(p_notes,''),updated_at=now(),updated_by=v_user
@@ -270,21 +270,31 @@ create or replace function public.balvi_save_finished_product(
   p_weight_per_piece numeric,p_min_stock numeric,p_location text,p_ownership text,p_owner_party text,p_remarks text
 ) returns bigint language plpgsql security definer set search_path=''
 as $$
-declare v_user uuid; v_id bigint;
+declare v_user uuid; v_id bigint; v_code text; v_next bigint;
 begin
   v_user:=private.require_permission(p_company_id,case when p_id is null then 'finished.create' else 'finished.update' end);
-  if nullif(trim(p_code),'') is null or nullif(trim(p_name),'') is null or nullif(trim(p_unit),'') is null then raise exception 'Product code, name, and unit are required'; end if;
+  if nullif(trim(p_name),'') is null or nullif(trim(p_unit),'') is null then raise exception 'Product name and unit are required'; end if;
   if p_ownership not in ('Company','Customer') or (p_ownership='Customer' and nullif(trim(coalesce(p_owner_party,'')),'') is null) then raise exception 'Choose valid ownership and owner'; end if;
   if coalesce(p_min_stock,0)<0 or coalesce(p_weight_per_piece,0)<0 then raise exception 'Weight and minimum stock cannot be negative'; end if;
   if p_id is null then
+    perform pg_advisory_xact_lock(hashtext(p_company_id::text));
+    select coalesce(max((regexp_replace(code,'^BIC-FP-',''))::bigint),0)+1
+    into v_next
+    from public.finished_products
+    where company_id=p_company_id and code ~ '^BIC-FP-[0-9]+$';
+    v_code:='BIC-FP-'||lpad(v_next::text,4,'0');
+    while exists(select 1 from public.finished_products where company_id=p_company_id and code=v_code) loop
+      v_next:=v_next+1;
+      v_code:='BIC-FP-'||lpad(v_next::text,4,'0');
+    end loop;
     insert into public.finished_products(company_id,code,name,description,category,part_no,revision,material_grade,dimensions,unit,weight_per_piece,min_stock,location,ownership,owner_party,remarks,created_by,updated_by)
-    values(p_company_id,trim(p_code),trim(p_name),coalesce(p_description,''),coalesce(p_category,''),coalesce(p_part_no,''),coalesce(p_revision,''),coalesce(p_material_grade,''),coalesce(p_dimensions,''),trim(p_unit),p_weight_per_piece,coalesce(p_min_stock,0),coalesce(p_location,''),p_ownership,coalesce(p_owner_party,''),coalesce(p_remarks,''),v_user,v_user)
+    values(p_company_id,v_code,trim(p_name),coalesce(p_description,''),coalesce(p_category,''),coalesce(p_part_no,''),coalesce(p_revision,''),coalesce(p_material_grade,''),coalesce(p_dimensions,''),trim(p_unit),p_weight_per_piece,coalesce(p_min_stock,0),coalesce(p_location,''),p_ownership,coalesce(p_owner_party,''),coalesce(p_remarks,''),v_user,v_user)
     returning id into v_id;
   else
     perform 1 from public.finished_products where company_id=p_company_id and id=p_id for update;
     if not found then raise exception 'Finished product not found'; end if;
     if exists(select 1 from public.finished_stock_transactions where company_id=p_company_id and product_id=p_id)
-       and exists(select 1 from public.finished_products where company_id=p_company_id and id=p_id and (ownership<>p_ownership or owner_party<>coalesce(p_owner_party,''))) then
+      and exists(select 1 from public.finished_products where company_id=p_company_id and id=p_id and (ownership<>p_ownership or owner_party<>coalesce(p_owner_party,''))) then
       raise exception 'Product ownership is locked after stock activity exists.';
     end if;
     update public.finished_products set code=trim(p_code),name=trim(p_name),description=coalesce(p_description,''),category=coalesce(p_category,''),part_no=coalesce(p_part_no,''),revision=coalesce(p_revision,''),material_grade=coalesce(p_material_grade,''),dimensions=coalesce(p_dimensions,''),unit=trim(p_unit),weight_per_piece=p_weight_per_piece,min_stock=coalesce(p_min_stock,0),location=coalesce(p_location,''),ownership=p_ownership,owner_party=coalesce(p_owner_party,''),remarks=coalesce(p_remarks,''),updated_at=now(),updated_by=v_user

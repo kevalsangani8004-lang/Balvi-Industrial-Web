@@ -28,3 +28,9 @@ test("calibration due dates are derived in PostgreSQL",()=>{
   assert.match(sql,/new\.due_date := new\.calibration_date \+ make_interval\(months=>v_months\)::date/);
   assert.match(sql,/calibration_records set due_date=calibration_date\+make_interval\(months=>p_interval_months\)::date/);
 });
+
+test("finished product codes are generated automatically",()=>{
+  assert.match(sql,/declare v_user uuid; v_id bigint; v_code text; v_next bigint/);
+  assert.match(sql,/v_code:='bic-fp-'/);
+  assert.match(sql,/values\(p_company_id,v_code,trim\(p_name\)/);
+});
