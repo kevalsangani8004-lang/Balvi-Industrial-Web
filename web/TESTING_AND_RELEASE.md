@@ -1,1 +1,44 @@
-YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éí×n;N‹Z–‹­¦ëeŠw¬ÔŒQ•ÍÑ¥¹œ…¹É•±•…Í”…Ñ•Ì()Q¡¥Ì‘½Õµ•¹Ğ‘¥ÍÑ¥¹Õ¥Í¡•Ì±½…°½‘”¡•­Ì™É½´¡•­ÌÑ¡…ĞÉ•ÅÕ¥É”„½¹™¥ÕÉ•MÕÁ…‰…Í”ÁÉ½©•Ğ…¹„‘•Á±½å•İ•ˆ…ÁÀ¸ÍÕ•ÍÍ™Õ°±½…°‰Õ¥±‘½•Ì¹½Ğµ•…¸±½ÕÍå¹Œ°±½¥¸Í•ÕÉ¥Ñä°‘…Ñ…‰…Í”Á•Éµ¥ÍÍ¥½¹Ì°½È½¹ÕÉÉ•¹ĞÍÑ½¬‰•¡…Ù¥½È¡…Ù”‰••¸Ù•É¥™¥•……¥¹ÍĞMÕÁ…‰…Í”¸((ŒŒ1½…°¡•­Ì()É½´İ•ˆ½€°İ¥Ñ 9½‘”¹©Ì€ÈÈ¸Ø¬…¹Á¹Á´¥¹ÍÑ…±³ß{¶‰ËkºwµçuÍ•ÍÍ¥½¸ÕÁ‘…Ñ•Ì¸(Ô¸%˜Ñ¡”…ÁÀÉ•±•…Í”™…¥±Ì°É•‘•Á±½äÑ¡”ÁÉ•Ù¥½ÕÌÍÕ•ÍÍ™Õ°Y•É•°‘•Á±½åµ•¹Ğ¸%˜‘…Ñ…‰…Í”¡…¹•Ì…ÕÍ•Ñ¡”¥ÍÍÕ”°…ÁÁ±ä„™½Éİ…É™¥à½ÈÉ•ÍÑ½É”™É½´Ñ¡”Ñ•ÍÑ•‰…­ÕÀì„İ•ˆµ½¹±äÉ½±±‰…¬‘½•Ì¹½ĞÕ¹‘¼‘…Ñ…‰…Í”¡…¹•Ì¸(Ø¸-••ÀÑ¡”‘•Í­Ñ½ÀI@…¹¥ÑÌ±½…°‘…Ñ„Õ¹Ñ½Õ¡•Õ¹Ñ¥°Ñ¡”İ•ˆÙ•ÉÍ¥½¸Á…ÍÍ•ÌÑ¡”µ¥É…Ñ¥½¸…¹‰ÕÍ¥¹•ÍÌ…•ÁÑ…¹”ÁÉ½•ÍÌ¸(
+# Testing and release gates
+
+This document distinguishes local code checks from checks that require a configured Supabase project and a deployed web app. A successful local build does not mean cloud sync, login security, database permissions, or concurrent stock behavior have been verified against Supabase.
+
+## Local checks
+
+From `web/`, with Node.js 22.6+ and pnpm installed:
+
+```powershell
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+These checks cover formatting/lint rules, TypeScript, unit-level workflow invariants, and production compilation. They do not exercise the hosted database.
+
+## Required staging checks before live business data
+
+Use a separate Supabase staging project and a test company or clearly marked test records. Do not use production stock for concurrency experiments.
+
+1. Apply migrations in order and confirm every migration completes without error.
+2. Create an owner, an administrator, a manager, an operator and a viewer. Confirm sign-in, sign-out, inactive-user rejection, and company membership isolation.
+3. Attempt to read/write company records as an unauthenticated user and as a user without the required role permission. Confirm the database rejects the operation.
+4. Verify Admin can create users, assign allowed roles, change non-admin role permissions, disable an account, and preserve at least one administrator. Confirm a disabled user loses access.
+5. For materials, confirm opening quantity plus movements gives the expected balance, an insufficient outward movement is rejected, and reversals create an audit record.
+6. For calibration, add and edit calibration records, then confirm the latest date plus interval becomes the instrument due date.
+7. For finished goods, confirm ownership-separated balances, inward posting, and audited correction behavior.
+8. For production, verify accepted quantity equals produced minus rejected; confirm raw-material consumption and finished output commit together. Force a shortage and confirm no partial write occurs.
+9. For dispatch, verify the correct customer's stock is used, insufficient stock is rejected, and a valid reversal restores stock while preserving the audit trail.
+10. Start two signed-in sessions. Submit competing outward, production-consumption, and dispatch operations that together exceed stock. Confirm no transaction makes a balance negative, only valid operations commit, and retries with the same idempotency key do not duplicate writes.
+11. Verify Realtime refresh from another signed-in browser and CSV report contents.
+12. Export the admin JSON snapshot and separately restore a database backup to staging. Confirm the restored schema, roles, balances and calibration due dates.
+
+Record the project ref, migration versions, role used, expected result, observed result, and test date. Do not state a workflow is synchronized or secure until the corresponding staging check passes.
+
+## Release and rollback
+
+1. Back up the database and record the latest applied migration before release.
+2. Deploy to Vercel Preview and run the staging checks against that deployment.
+3. Apply reviewed production migrations in timestamp order. Keep the SQL file and applied timestamp in source control and release notes.
+4. Promote the tested web build to Production and verify login, permissions, stock, calibration, production, dispatch, reports, and second-session updates.
+5. If the app release fails, redeploy the previous successful Vercel deployment. If database changes caused the issue, apply a forward fix or restore from the tested backup; a web-only rollback does not undo database changes.
+6. Keep the desktop ERP and its local data untouched until the web version passes the migration and business acceptance process.

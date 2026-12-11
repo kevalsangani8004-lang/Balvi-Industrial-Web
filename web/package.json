@@ -1,4 +1,4 @@
-YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíÛŸS¢Ö¥¢ëiºÙbë5{
+{
   "name": "balvi-industrial-erp-web",
   "version": "0.1.0",
   "private": true,
@@ -14,4 +14,20 @@ YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíÛŸS¢Ö¥¢ëiºÙbë5{
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test"
   },
-  "depenöÚ$z{-®éÜj×R÷77"#¢#ã"ãr"À¢$7W&6R÷7W&6RÖ§2#¢#"ã#ã"À¢&æW‡B#¢#bãRã"À¢'&V7B#¢#’ã"ã"À¢'&V7BÖFöÒ#¢#’ã"ã"À¢'6W'fW"ÖöæÇ’#¢#ãã ¢ÒÀ¢&FWdFWVæFVæ6–W2#¢°¢$G—W2öæöFR#¢##Bãã"À¢$G—W2÷&V7B#¢#’ã"ãr"À¢$G—W2÷&V7BÖFöÒ#¢#’ã"ã2"À¢&W6Æ–çB#¢#ãbã"À¢&W6Æ–çBÖ6öæf–rÖæW‡B#¢#bãRã"À¢'G—W67&—B#¢#Rã’ã2 ¢Ğ§Ğ 
+  "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
+    "next": "16.5.1",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.0",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "eslint": "10.16.0",
+    "eslint-config-next": "16.5.1",
+    "typescript": "5.9.3"
+  }
+}

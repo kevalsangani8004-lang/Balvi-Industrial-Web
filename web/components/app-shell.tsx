@@ -1,4 +1,4 @@
-YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíï­Ó¢Ö¥¢ëiºÙbë5"use client";
+"use client";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -9,7 +9,30 @@ import { RealtimeSync } from "@/components/realtime-sync";
 const navigation = [
   ["/erp", "Overview", "âŒ‚"],
   ["/erp/materials", "Materials & Stock", "â–¦"],
-  ["/erp/parties", "Customers & Suppliers", ç]í¢G§²ÚîÆ­yÖ><div className="topbar-user"><span className="avatar">{(displayName || "B").slice(0,1).toUpperCase()}</span><span className="user-name">{displayName || "Company user"}</span><form action={signOut}><button className="button ghost" type="submit">Sign out</button></form></div></header>
+  ["/erp/parties", "Customers & Suppliers", "â™§"],
+  ["/erp/calibration", "Calibration", "â—‰"],
+  ["/erp/finished-goods", "Finished Goods", "â–£"],
+  ["/erp/production", "Production", "âš™"],
+  ["/erp/dispatch", "Dispatch", "âžœ"],
+  ["/erp/reports", "Reports", "â–¤"],
+  ["/erp/backup", "Backup & Restore", "â†»"],
+  ["/erp/manual", "User Manual", "?"],
+  ["/erp/settings", "Settings", "âš™"],
+  ["/erp/admin", "Admin & Users", "â™™"],
+] as const;
+
+export function AppShell({ children, displayName, companyName, roleKey, roleName }: { children: React.ReactNode; displayName: string; companyName: string; roleKey: string; roleName: string }) {
+  const path = usePathname();
+  return (
+    <div className="app-shell">
+      <aside className="sidebar">
+        <Link href="/erp" className="brand-lockup sidebar-brand"><Image src="/balvi.ico" alt="BALVI logo" width={39} height={39} unoptimized className="brand-logo"/><span><b>BALVI</b><small>INDUSTRIAL CORPORATION</small></span></Link>
+        <div className="company-chip">{companyName}</div>
+        <nav aria-label="ERP modules">{navigation.map(([href,label,icon]) => <Link key={href} href={href} className={`nav-link ${path === href || (href !== "/erp" && path.startsWith(href)) ? "active" : ""}`}><span className="nav-icon">{icon}</span>{label}</Link>)}</nav>
+        <div className="sidebar-footer"><RealtimeSync /></div>
+      </aside>
+      <div className="main-column">
+        <header className="topbar" data-role={roleKey}><div><span className="eyebrow">BALVI ERP Â· {roleName}</span><strong>{companyName}</strong></div><div className="topbar-user"><span className="avatar">{(displayName || "B").slice(0,1).toUpperCase()}</span><span className="user-name">{displayName || "Company user"}</span><form action={signOut}><button className="button ghost" type="submit">Sign out</button></form></div></header>
         <main className="page-content">{children}</main>
       </div>
     </div>

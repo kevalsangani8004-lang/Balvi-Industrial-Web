@@ -1,4 +1,4 @@
-YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíã­S¢Ö¥¢ëiºÙbë5import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import test from "node:test";
 import { acceptedQuantity,addCalendarMonths,assertSufficientStock,finishedBalance,materialBalance } from "../lib/domain.ts";
 
@@ -7,7 +7,18 @@ test("production accepted quantity subtracts rejects",()=>{
   assert.throws(()=>acceptedQuantity(8,9));
 });
 
-test("material ledger baÛ]m¢G§²ÚîÆ­yØ()=>assertSufficientStock(3,4),/Insufficient stock/);
+test("material ledger balances opening stock and inward/outward entries",()=>{
+  assert.equal(materialBalance(10,[{movement:"Inward",quantity:6},{movement:"Outward",quantity:4}]),12);
+});
+
+test("finished inventory isolates owner balances",()=>{
+  const ledger=[{direction:1,quantity:8,ownership:"Company",owner_party:""},{direction:1,quantity:5,ownership:"Customer",owner_party:"Acme"},{direction:-1,quantity:2,ownership:"Company",owner_party:""}];
+  assert.equal(finishedBalance(ledger,"Company"),6);
+  assert.equal(finishedBalance(ledger,"Customer","Acme"),5);
+});
+
+test("stock guards reject overdraw and allow exact-balance issue",()=>{
+  assert.throws(()=>assertSufficientStock(3,4),/Insufficient stock/);
   assert.doesNotThrow(()=>assertSufficientStock(3,3));
 });
 
