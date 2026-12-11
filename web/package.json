@@ -1,0 +1,17 @@
+YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíÛŸS¢Ö¥¢ëiºÙbë5{
+  "name": "balvi-industrial-erp-web",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test"
+  },
+  "depenöÚ$z{-®éÜj×R÷77"#¢#ã"ãr"À¢$7W&6R÷7W&6RÖ§2#¢#"ã#ã"À¢&æW‡B#¢#bãRã"À¢'&V7B#¢#’ã"ã"À¢'&V7BÖFöÒ#¢#’ã"ã"À¢'6W'fW"ÖöæÇ’#¢#ãã ¢ÒÀ¢&FWdFWVæFVæ6–W2#¢°¢$G—W2öæöFR#¢##Bãã"À¢$G—W2÷&V7B#¢#’ã"ãr"À¢$G—W2÷&V7BÖFöÒ#¢#’ã"ã2"À¢&W6Æ–çB#¢#ãbã"À¢&W6Æ–çBÖ6öæf–rÖæW‡B#¢#bãRã"À¢'G—W67&—B#¢#Rã’ã2 ¢Ğ§Ğ 
