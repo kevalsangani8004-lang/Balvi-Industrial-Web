@@ -1,0 +1,4 @@
+# Original interface packaged in a native Windows WebView desktop window.
+pywebview>=6.2,<7
+# Windows executable packaging:
+pyinstaller>=6.10,<7

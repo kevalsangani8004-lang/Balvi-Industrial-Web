@@ -1,0 +1,33 @@
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local build dependencies, work files, and generated binaries
+.builddeps/
+work/
+outputs/build/
+outputs/dist/
+outputs/outputs/
+*.exe
+*.msi
+*.zip
+*.spec
+
+# Local ERP data and exports
+*.sqlite
+*.sqlite3
+*.db
+*.bak
+*.backup
+backups/
+data/
+
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+**/supabase-config.json
+supabase/.temp/
+supabase/.branches/
