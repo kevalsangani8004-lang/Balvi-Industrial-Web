@@ -53,9 +53,9 @@ export default async function DashboardPage({searchParams}:{searchParams:Promise
   const rejected=(productions.data??[]).reduce((s,r)=>s+Number(r.rejected_quantity??0),0);
   const dispatched=(dispatches.data??[]).reduce((s,r)=>s+Number(r.quantity??0),0);
   const cards=[
-    ["Material Items",materials.data?.length??0,"/erp/materials","Unique material records"],
+    ["Material Items",materials.data?.length??0,"/erp/transactions","Unique material records"],
     ["Total Stock Quantity",totalStock,"/erp/ledger","Sum of listed quantities (mixed units)"],
-    ["Low Stock Alerts",lowCount,"/erp/materials","At or below reorder level"],
+    ["Low Stock Alerts",lowCount,"/erp/ledger","At or below reorder level"],
     ["Transactions",transactions.data?.length??0,"/erp/transactions","Inward and outward entries"],
     ["Overdue Calibration",overdue,"/erp/calibration","Click to review instruments"],
     ["Calibration Due Soon",dueSoon,"/erp/calibration","Due within 30 days"],
@@ -102,6 +102,5 @@ export default async function DashboardPage({searchParams}:{searchParams:Promise
         <div className="quick-links dashboard-quick"><Link href="/erp/transactions">Record movement <span>→</span></Link><Link href="/erp/ledger">Open stock ledger <span>→</span></Link></div>
       </article>
     </section>
-    <section className="panel getting-started"><div className="panel-head"><div><h2>Getting Started</h2></div></div><div className="notice info">Start by adding your materials in <b>Materials Master</b>. Then record every purchase/receipt as <b>Inward</b> and every issue/dispatch/use as <b>Outward</b>. Current stock is calculated automatically.</div><div className="quick-links desktop-quick"><Link href="/erp/materials">＋ Add first material</Link><Link href="/erp/transactions">⇄ Record stock movement</Link><Link href="/erp/settings">↧ Set up backup</Link><Link href="/erp/calibration">◷ Review calibrations</Link></div></section>
   </>;
 }

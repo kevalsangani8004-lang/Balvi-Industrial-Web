@@ -36,17 +36,12 @@ export function GlobalSearch() {
 
     const timer = window.setTimeout(async () => {
       const supabase = createBrowserClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-      const [materials, parties, instruments, products] = await Promise.all([
-        supabase.from("materials").select("code,name,grade,dimensions").eq("company_id", BALVI_COMPANY_ID).limit(2000),
+      const [parties, instruments, products] = await Promise.all([
         supabase.from("parties").select("name,kind,phone").eq("company_id", BALVI_COMPANY_ID).limit(2000),
         supabase.from("instruments").select("code,name,serial_number").eq("company_id", BALVI_COMPANY_ID).limit(2000),
         supabase.from("finished_products").select("code,name,part_no").eq("company_id", BALVI_COMPANY_ID).limit(2000),
       ]);
       const found: SearchResult[] = [];
-      for (const row of materials.data ?? []) {
-        const text = [row.code, row.name, row.grade, row.dimensions].join(" ");
-        if (text.toLowerCase().includes(term)) found.push({ label: `${row.code} · ${row.name}`, detail: "Materials & Stock", href: "/erp/materials" });
-      }
       for (const row of parties.data ?? []) {
         const text = [row.name, row.kind, row.phone].join(" ");
         if (text.toLowerCase().includes(term)) found.push({ label: String(row.name), detail: "Customers & Suppliers", href: "/erp/parties" });
@@ -72,7 +67,7 @@ export function GlobalSearch() {
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         onFocus={() => query && setOpen(true)}
-        placeholder="Search materials, parties, instruments, products..."
+        placeholder="Search parties, instruments, products..."
         aria-label="Search ERP records"
       />
       {open && (
