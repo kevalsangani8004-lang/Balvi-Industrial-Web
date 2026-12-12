@@ -5,6 +5,7 @@ import { saveFinishedProduct, setMasterActive } from "@/app/erp/actions";
 import { FinishedTabs } from "@/components/finished-tabs";
 import { CsvDownload } from "@/components/csv-download";
 import { PrintButton } from "@/components/print-export";
+import { DeleteFinishedProduct } from "@/components/delete-finished-product";
 
 type Row=Record<string,string|number|boolean|null|undefined>;
 
@@ -68,7 +69,7 @@ export default async function FinishedGoodsPage({searchParams}:{searchParams:Pro
         {key:"min_stock",label:"Minimum Stock",render:r=><span>{String(r.min_stock??0)}</span>},
         {key:"location",label:"Location",render:r=><span>{String(r.location||"—")}</span>},
         {key:"active",label:"Status",render:r=>r.active?<span className="tag good">Active</span>:<span className="tag warn">Inactive</span>},
-        {key:"actions",label:"Actions",render:r=><div className="button-row"><a className="button small" href={`?edit=${String(r.id)}#edit-product-${r.id}`}>Edit</a>{canDeactivate&&<form action={setMasterActive} className="button-row"><Hidden name="entity" value="finished_products"/><Hidden name="numeric_id" value={String(r.id)}/><Hidden name="active" value={r.active===true?"false":"true"}/><button className="button small" type="submit">{r.active===true?"Deactivate":"Activate"}</button></form>}<button type="button" className="button small danger">Delete</button></div>},
+        {key:"actions",label:"Actions",render:r=><div className="button-row"><a className="button small" href={`?edit=${String(r.id)}#edit-product-${r.id}`}>Edit</a>{canDeactivate&&<form action={setMasterActive} className="button-row"><Hidden name="entity" value="finished_products"/><Hidden name="numeric_id" value={String(r.id)}/><Hidden name="active" value={r.active===true?"false":"true"}/><button className="button small" type="submit">{r.active===true?"Deactivate":"Activate"}</button></form>}<DeleteFinishedProduct productId={String(r.id)} name={String(r.name||r.code||"this product")} disabled={!canDeactivate}/></div>},
       ]} empty="No finished products found."/>
       {params.edit&&rows.filter((product)=>String(product.id)===params.edit).map((product)=><div id={`edit-product-${product.id}`} className="product-edit-panel" key={String(product.id)}><div className="panel"><h2>Edit {String(product.name)}</h2><ProductForm item={product}/></div></div>)}
     </Panel>

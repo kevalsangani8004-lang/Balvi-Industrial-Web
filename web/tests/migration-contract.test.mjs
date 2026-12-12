@@ -34,3 +34,9 @@ test("finished product codes are generated automatically",()=>{
   assert.match(sql,/v_code:='bic-fp-'/);
   assert.match(sql,/values\(p_company_id,v_code,trim\(p_name\)/);
 });
+
+test("finished product deletion is guarded and RPC-only",()=>{
+  assert.match(sql,/create or replace function public\.balvi_delete_finished_product/);
+  assert.match(sql,/cannot be deleted because stock, bom, production or dispatch records depend on it/);
+  assert.match(sql,/grant execute on function public\.balvi_delete_finished_product/);
+});

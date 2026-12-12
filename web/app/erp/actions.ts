@@ -185,3 +185,10 @@ export async function setMasterActive(form:FormData){
     p_company_id:BALVI_COMPANY_ID,p_entity:entity,p_text_id:text(form,"text_id"),p_numeric_id:number(form,"numeric_id"),p_active:active,
   });
 }
+
+export async function deleteFinishedProduct(form:FormData){
+  return finish("/erp/finished-goods","balvi_delete_finished_product",{
+    p_company_id:BALVI_COMPANY_ID,
+    p_product_id:number(form,"product_id"),
+  });
+}
