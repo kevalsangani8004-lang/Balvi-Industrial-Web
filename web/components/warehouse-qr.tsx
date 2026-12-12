@@ -53,7 +53,7 @@ export function WarehouseCameraScanner() {
                 break;
               }
             } catch {
-              setError("The scanned QR code is not a BALVI warehouse label.");
+              setError("The scanned QR code is not a BALVI warehouse action.");
             }
           }
           await new Promise((resolve) => window.setTimeout(resolve, 300));

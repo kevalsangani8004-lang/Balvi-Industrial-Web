@@ -23,6 +23,7 @@ outputs/outputs/
 *.backup
 backups/
 data/
+tsconfig.tsbuildinfo
 
 # Credentials and local configuration
 .env
