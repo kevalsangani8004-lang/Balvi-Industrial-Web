@@ -10,14 +10,12 @@ import { GlobalSearch } from "@/components/global-search";
 const navigation = [
   ["/erp", "Dashboard", "▦"],
   ["/erp/materials", "Materials Master", "▤"],
-  ["/erp/transactions", "Stock Transactions", "⇄"],
-  ["/erp/ledger", "Stock Ledger", "☷"],
   ["/erp/finished-goods", "Finished Products", "▣"],
+  ["/erp/warehouse", "Warehouse", "▤"],
   ["/erp/calibration", "Calibration & Instruments", "◷"],
-  ["/erp/reports", "Reports & Export", "▥"],
+  ["/erp/admin", "Admin & Users", "♙"],
   ["/erp/settings", "Backup & Settings", "⚙"],
   ["/erp/manual", "User Manual", "?"],
-  ["/erp/admin", "Admin & Users", "♙"],
 ] as const;
 
 export function AppShell({ children, displayName, companyName, roleKey, roleName }: { children: React.ReactNode; displayName: string; companyName: string; roleKey: string; roleName: string }) {
@@ -27,6 +25,7 @@ export function AppShell({ children, displayName, companyName, roleKey, roleName
     "/erp/materials": "Materials Master",
     "/erp/transactions": "Stock Transactions",
     "/erp/ledger": "Stock Ledger",
+    "/erp/warehouse": "Warehouse",
     "/erp/finished-goods": "Finished Product Management",
     "/erp/calibration": "Calibration & Instruments",
     "/erp/reports": "Reports & Export",
@@ -44,7 +43,7 @@ export function AppShell({ children, displayName, companyName, roleKey, roleName
         <div className="sidebar-footer"><RealtimeSync /></div>
       </aside>
       <div className="main-column">
-        <header className="topbar" data-role={roleKey}><div><h1>{title ? titles[title] : "BALVI ERP"}</h1><p className="muted">{new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"})}</p></div><div className="topbar-actions"><GlobalSearch /><Link className="button secondary" href="/erp/transactions">+ Stock Entry</Link><Link className="button" href="/erp/materials">+ Add Material</Link><div className="topbar-user"><span className="avatar">{(displayName || "B").slice(0,1).toUpperCase()}</span><span className="user-name">{displayName || "Company user"}</span><form action={signOut}><button className="button ghost" type="submit">Sign out</button></form></div></div></header>
+        <header className="topbar" data-role={roleKey}><div><h1>{title ? titles[title] : "BALVI ERP"}</h1><p className="muted">{new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"})}</p></div><div className="topbar-actions"><span className="topbar-context">{displayName || "Keval"} · {roleName || "Owner"} · This computer</span><GlobalSearch /><Link className="button secondary" href="/erp/transactions">+ Stock Entry</Link><Link className="button" href="/erp/materials">+ Add Material</Link><div className="topbar-user"><span className="avatar">{(displayName || "B").slice(0,1).toUpperCase()}</span><span className="user-name">{displayName || "Company user"}</span><form action={signOut}><button className="button ghost" type="submit">Sign out</button></form></div></div></header>
         <main className="page-content">{children}</main>
       </div>
     </div>
