@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { BALVI_COMPANY_ID } from "@/lib/company";
+import { PrintButton } from "@/components/print-export";
+import { CsvDownload } from "@/components/csv-download";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -55,7 +57,7 @@ export default async function DashboardPage() {
     ["Low Stock Products",lowFinished,"At or below minimum stock"],
   ];
   return <>
-    <div className="page-heading"><div><p className="eyebrow">COMPANY OVERVIEW</p><h1>Overview</h1><p className="muted">Live view of your material inventory</p></div><span className="live-pill"><span className="status-dot" />Connected</span></div>
+    <div className="page-heading"><div><p className="eyebrow">COMPANY OVERVIEW</p><h1>Overview</h1><p className="muted">Live view of your material inventory</p></div><div className="top-actions"><span className="live-pill"><span className="status-dot" />Connected</span><CsvDownload filename="BIC_Inventory_Dashboard.csv" rows={cards.map(([label,value,,detail])=>({metric:String(label),value,detail:String(detail)})) as Record<string,unknown>[]}/><PrintButton/></div></div>
     <section className="stats-grid">{cards.map(([label,value,href,detail])=><Link href={String(href)} className="stat-card" key={String(label)}><span className="stat-detail">{String(label)}</span><strong>{String(value)}</strong><span>{String(detail)}</span></Link>)}</section>
     <section className="panel"><div className="panel-head"><div><h2>Finished Goods Overview</h2><p className="muted">Finished production, dispatch and stock alerts</p></div></div><div className="stats-grid">{finishedCards.map(([label,value,detail])=><div className="stat-card" key={String(label)}><span className="stat-detail">{String(label)}</span><strong>{String(value)}</strong><span>{String(detail)}</span></div>)}</section>
     <section className="content-grid"><article className="panel"><div className="panel-head"><div><h2>Getting Started</h2></div></div><div className="notice info">Start by adding your materials in <b>Materials Master</b>. Then record every purchase/receipt as <b>Inward</b> and every issue/dispatch/use as <b>Outward</b>. Current stock is calculated automatically.</div><div className="quick-links"><Link href="/erp/materials">Add first material <span>→</span></Link><Link href="/erp/transactions">Record stock movement <span>→</span></Link><Link href="/erp/settings">Set up backup <span>→</span></Link><Link href="/erp/calibration">Review calibrations <span>→</span></Link></div></article><article className="panel"><div className="panel-head"><div><h2>Quick Links</h2><p className="muted">Frequently used ERP views.</p></div></div><div className="quick-links"><Link href="/erp/ledger">Open stock ledger <span>→</span></Link><Link href="/erp/reports">Open reports <span>→</span></Link><Link href="/erp/manual">Open user manual <span>→</span></Link><Link href="/erp/finished-goods">Finished goods <span>→</span></Link></div></article></section>

@@ -2,10 +2,11 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { BALVI_COMPANY_ID } from "@/lib/company";
 import { Notice, PageHeader, Panel } from "@/components/ui";
+import { PrintButton } from "@/components/print-export";
 
 export default async function BackupPage(){
   const supabase=await createClient();const {data:allowed}=await supabase.rpc("balvi_has_permission" as never,{p_company_id:BALVI_COMPANY_ID,p_permission_key:"users.manage"} as never);
-  return <><PageHeader eyebrow="DATA PROTECTION" title="Backup & Restore" description="Download a complete company data snapshot and follow the controlled recovery procedure."/>
+  return <><PageHeader eyebrow="DATA PROTECTION" title="Backup & Restore" description="Download a complete company data snapshot and follow the controlled recovery procedure." actions={<PrintButton/>}/>
     <Panel title="Company data backup" description="The backup contains all company tables returned by PostgreSQL row-level security, including stock ledgers, calibration, production, finished goods, dispatch, users, roles and settings.">
       {allowed?<><a className="button primary" href="/api/backup">Download complete BALVI backup (.json)</a><div className="divider"/><Notice kind="warn">Store the downloaded file in a restricted, encrypted location. It includes company records and user identifiers. The download is available only to administrators.</Notice></>:<Notice kind="error">Only an account with user-management permission can create a full company backup.</Notice>}
     </Panel>

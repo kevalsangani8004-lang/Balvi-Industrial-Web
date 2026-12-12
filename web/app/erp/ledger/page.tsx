@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { BALVI_COMPANY_ID } from "@/lib/company";
 import { ChoiceField, DataTable, PageHeader, Panel, formatNumber } from "@/components/ui";
+import { CsvDownload } from "@/components/csv-download";
+import { PrintButton } from "@/components/print-export";
 
 export default async function StockLedgerPage({searchParams}:{searchParams:Promise<{material?:string}>}) {
   const params=await searchParams;
@@ -18,7 +20,7 @@ export default async function StockLedgerPage({searchParams}:{searchParams:Promi
     return {...tx,balance};
   }).reverse();
   return <>
-    <PageHeader eyebrow="INVENTORY CONTROL" title="Stock Ledger" description="Review running balances and trace every material movement."/>
+    <PageHeader eyebrow="INVENTORY CONTROL" title="Stock Ledger" description="Review running balances and trace every material movement." actions={<><CsvDownload filename="BIC_Stock_Ledger.csv" rows={rows}/><PrintButton/></>}/>
     <Panel title="Stock Ledger" description="Select a material to calculate its running balance.">
       <form className="form-stack" method="get">
         <ChoiceField label="Material" name="material" required={false} choices={[

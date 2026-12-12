@@ -148,3 +148,19 @@ tbody tr:hover td{background:#fafcff}
   .topbar{height:auto;padding:15px;align-items:flex-start}
   .page-content{padding:18px 12px 38px}
 }
+
+@media print{
+  .sidebar,.topbar,.button,.topbar-actions,.no-print,form,.global-search{display:none!important}
+  .app-shell{display:block}
+  .main-column{min-width:0}
+  .page-content{max-width:none;margin:0;padding:0}
+  body{background:#fff;color:#000;font-size:11px}
+  .panel,.stat-card,.kpi{break-inside:avoid;border:1px solid #bbb!important;box-shadow:none!important;margin:0 0 10px;padding:10px}
+  .table-wrap{overflow:visible;border:0}
+  table{white-space:normal;width:100%;font-size:10px}
+  th,td{font-size:9px;padding:5px;border:1px solid #ccc}
+  th{position:static;background:#eee!important;color:#000}
+  .stats-grid,.kpi-row,.split,.content-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .page-heading h1{font-size:18px}
+  .notice{border:1px solid #bbb!important;background:#fff!important;color:#000!important}
+}

@@ -2,6 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import { BALVI_COMPANY_ID } from "@/lib/company";
 import { DataTable, ErrorNotice, Field, Hidden, Metric, Notice, PageHeader, Panel } from "@/components/ui";
 import { saveParty, setMasterActive } from "@/app/erp/actions";
+import { CsvDownload } from "@/components/csv-download";
+import { PrintButton } from "@/components/print-export";
 
 type Row=Record<string,string|number|boolean|null|undefined>;
 function PartyForm({item}:{item?:Row}){
@@ -22,7 +24,7 @@ export default async function PartiesPage({searchParams}:{searchParams:Promise<{
     supabase.rpc("balvi_has_permission" as never,{p_company_id:BALVI_COMPANY_ID,p_permission_key:"parties.delete"} as never),
   ]);
   const rows=(parties??[]) as Row[];
-  return <><PageHeader eyebrow="CUSTOMER & SUPPLIER MASTER" title="Customers & Suppliers" description="Maintain company parties used for material receipts, production orders, and dispatch records."/>
+  return <><PageHeader eyebrow="CUSTOMER & SUPPLIER MASTER" title="Customers & Suppliers" description="Maintain company parties used for material receipts, production orders, and dispatch records." actions={<><CsvDownload filename="BIC_Customers_Suppliers.csv" rows={rows as unknown as Record<string,unknown>[]}/><PrintButton/></>}/>
     {params.error&&<ErrorNotice error={params.error}/ >}{params.saved&&<div className="notice info">Party master data saved.</div>}
     {error&&<Notice kind="warn">Party data could not be loaded: {error.message}. Apply the party master migration and check your role permissions.</Notice>}
     {!canRead&&<Notice kind="warn">Your role cannot read the customer and supplier master.</Notice>}

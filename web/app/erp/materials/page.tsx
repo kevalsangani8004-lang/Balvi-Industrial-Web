@@ -2,6 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import { BALVI_COMPANY_ID } from "@/lib/company";
 import { ChoiceField, DataTable, ErrorNotice, Field, Hidden, Metric, Notice, PageHeader, Panel, formatNumber, stockBadge } from "@/components/ui";
 import { postMaterialMovement, reverseMaterialTransaction, saveMaterial, setMasterActive } from "@/app/erp/actions";
+import { PrintButton } from "@/components/print-export";
+import { CsvDownload } from "@/components/csv-download";
 
 type Material = Record<string,string|number|boolean|null|undefined>;
 const today = new Date().toISOString().slice(0,10);
@@ -50,7 +52,7 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
   const choices = list.filter(m=>m.active===true).map((m) => ({ value:String(m.id), label:`${m.code} · ${m.name} (${formatNumber(balances.get(String(m.id)))} ${m.unit})` }));
   const token = crypto.randomUUID();
   return <>
-    <PageHeader eyebrow="INVENTORY CONTROL" title="Materials & Stock" description="Manage the raw material master, receive and issue stock, and review the movement ledger." />
+    <PageHeader eyebrow="INVENTORY CONTROL" title="Materials & Stock" description="Manage the raw material master, receive and issue stock, and review the movement ledger." actions={<><CsvDownload filename="BIC_Materials_Master.csv" rows={rows as unknown as Record<string,unknown>[]}/><PrintButton/></>} />
     {params.error && <ErrorNotice error={params.error} />}{params.saved && <div className="notice info">Saved successfully. This update is now available to authorized BALVI users.</div>}
     {(materialError || txError) && <Notice kind="warn">Some data could not be loaded: {(materialError ?? txError)?.message}. Check the deployed migrations and your role permissions.</Notice>}
     <div className="kpi-row section-gap"><Metric label="Active materials" value={rows.filter(m=>m.active===true).length} /><Metric label="Low stock" value={rows.filter((m)=>m.active===true&&Number(m.balance)<=Number(m.minimum_quantity)).length} tone="warn" /><Metric label="Stock movements loaded" value={txs.length} /></div>

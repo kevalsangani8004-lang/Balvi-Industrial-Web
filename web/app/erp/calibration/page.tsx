@@ -2,6 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import { BALVI_COMPANY_ID } from "@/lib/company";
 import { ChoiceField, DataTable, ErrorNotice, Field, Hidden, Metric, Notice, PageHeader, Panel, stockBadge } from "@/components/ui";
 import { saveCalibration, saveInstrument, setMasterActive } from "@/app/erp/actions";
+import { CsvDownload } from "@/components/csv-download";
+import { PrintButton } from "@/components/print-export";
 
 type Row = Record<string,string|number|boolean|null|undefined>;
 const today = new Date().toISOString().slice(0,10);
@@ -43,7 +45,7 @@ export default async function CalibrationPage({ searchParams }: { searchParams: 
   const dueSoon=list.filter(i=>i.due_date && new Date(`${i.due_date}T00:00:00`)>=new Date(`${today}T00:00:00`) && new Date(`${i.due_date}T00:00:00`)<=dueLimit);
   const overdue=list.filter(i=>i.due_date && String(i.due_date)<today);
   return <>
-    <PageHeader eyebrow="QUALITY & METROLOGY" title="Calibration" description="Register measuring instruments, log calibration results, and monitor automatically calculated due dates." />
+    <PageHeader eyebrow="QUALITY & METROLOGY" title="Calibration" description="Register measuring instruments, log calibration results, and monitor automatically calculated due dates." actions={<><CsvDownload filename="BIC_Calibration_Register.csv" rows={list as unknown as Record<string,unknown>[]}/><CsvDownload filename="BIC_Calibration_History.csv" rows={history as unknown as Record<string,unknown>[]}/><PrintButton/></>} />
     {params.error&&<ErrorNotice error={params.error}/ >}{params.saved&&<div className="notice info">Calibration data saved. Due dates are recalculated from the instrument interval.</div>}
     {(instrumentError||recordError)&&<Notice kind="warn">Some calibration data could not be loaded: {(instrumentError??recordError)?.message}. Check migrations and read permissions.</Notice>}
     <div className="kpi-row section-gap"><Metric label="Active instruments" value={list.filter(i=>i.active===true).length}/><Metric label="Overdue" value={overdue.length} tone={overdue.length?"bad":"good"}/><Metric label="Due in 30 days" value={dueSoon.length} tone={dueSoon.length?"warn":"good"}/><Metric label="History records" value={history.length}/></div>

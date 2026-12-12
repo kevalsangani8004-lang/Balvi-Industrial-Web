@@ -3,6 +3,8 @@ import { BALVI_COMPANY_ID } from "@/lib/company";
 import { RawConsumptionEditor, QuantityCalculator } from "@/components/production-inputs";
 import { ChoiceField, DataTable, ErrorNotice, Field, Hidden, Metric, Notice, PageHeader, Panel, formatNumber } from "@/components/ui";
 import { postProduction, reverseProductionEntry } from "@/app/erp/actions";
+import { CsvDownload } from "@/components/csv-download";
+import { PrintButton } from "@/components/print-export";
 
 type Row=Record<string,string|number|boolean|null|undefined>;
 const today=new Date().toISOString().slice(0,10);
@@ -21,7 +23,7 @@ export default async function ProductionPage({searchParams}:{searchParams:Promis
   const choices=ps.map(p=>({value:String(p.id),label:`${p.code} · ${p.name}`}));const token=crypto.randomUUID();
   const consumedByProduction=new Map<string,string[]>();for(const c of cons){const a=consumedByProduction.get(String(c.production_id))??[];a.push(`${materialMap.get(String(c.material_id))?.code??c.material_id}: ${formatNumber(c.quantity)} ${c.unit}`);consumedByProduction.set(String(c.production_id),a);}
   return <>
-    <PageHeader eyebrow="SHOP FLOOR" title="Production" description="Post output, record rejected quantity and actual raw material consumption, then review production history."/>
+    <PageHeader eyebrow="SHOP FLOOR" title="Production" description="Post output, record rejected quantity and actual raw material consumption, then review production history." actions={<><CsvDownload filename="BIC_Production_Report.csv" rows={list as unknown as Record<string,unknown>[]}/><PrintButton/></>}/>
     {params.error&&<ErrorNotice error={params.error}/ >}{params.saved&&<div className="notice info">Production posted. Accepted quantity and stock movements were committed together.</div>}
     {(productError||materialError||entryError)&&<Notice kind="warn">Some production data could not be loaded: {(productError??materialError??entryError)?.message}.</Notice>}
     <div className="kpi-row section-gap"><Metric label="Production entries" value={list.length}/><Metric label="Accepted units loaded" value={formatNumber(list.reduce((s,e)=>s+Number(e.accepted_quantity??0),0))}/><Metric label="Rejected units loaded" value={formatNumber(list.reduce((s,e)=>s+Number(e.rejected_quantity??0),0))}/></div>

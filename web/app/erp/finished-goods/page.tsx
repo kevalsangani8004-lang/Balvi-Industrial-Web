@@ -2,6 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import { BALVI_COMPANY_ID } from "@/lib/company";
 import { ChoiceField, DataTable, ErrorNotice, Field, Hidden, Metric, Notice, PageHeader, Panel, formatNumber, stockBadge } from "@/components/ui";
 import { postFinishedInward, reverseFinishedInward, saveFinishedProduct, setMasterActive } from "@/app/erp/actions";
+import { CsvDownload } from "@/components/csv-download";
+import { PrintButton } from "@/components/print-export";
 
 type Row=Record<string,string|number|boolean|null|undefined>;
 const today=new Date().toISOString().slice(0,10);
@@ -32,7 +34,7 @@ export default async function FinishedGoodsPage({searchParams}:{searchParams:Pro
   const rows:Row[]=list.map((p):Row=>({...p,balance:balances.get(`${p.id}|${p.ownership}|${p.owner_party??""}`)??0}));
   const choices=rows.filter(p=>p.active===true).map(p=>({value:String(p.id),label:`${p.code} · ${p.name}`}));const token=crypto.randomUUID();
   return <>
-    <PageHeader eyebrow="PRODUCT CONTROL" title="Finished Goods" description="Manage product master data, record finished inward, and review calculated stock by ownership."/>
+    <PageHeader eyebrow="PRODUCT CONTROL" title="Finished Goods" description="Manage product master data, record finished inward, and review calculated stock by ownership." actions={<><CsvDownload filename="BIC_Finished_Products.csv" rows={rows as unknown as Record<string,unknown>[]}/><CsvDownload filename="BIC_Finished_Stock_Activity.csv" rows={txs as unknown as Record<string,unknown>[]}/><PrintButton/></>}/>
     {params.error&&<ErrorNotice error={params.error}/ >}{params.saved&&<div className="notice info">Finished goods update saved and shared with the company.</div>}
     {(productError||txError)&&<Notice kind="warn">Some finished goods data could not be loaded: {(productError??txError)?.message}. Verify migrations and access permissions.</Notice>}
     <div className="kpi-row section-gap"><Metric label="Active products" value={rows.filter(p=>p.active===true).length}/><Metric label="Below minimum" value={rows.filter(p=>p.active===true&&Number(p.balance)<=Number(p.min_stock)).length} tone="warn"/><Metric label="Stock movements loaded" value={txs.length}/></div>

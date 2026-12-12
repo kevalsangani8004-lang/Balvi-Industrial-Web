@@ -3,6 +3,8 @@ import { BALVI_COMPANY_ID } from "@/lib/company";
 import { ChoiceField, DataTable, ErrorNotice, Field, Hidden, PageHeader, Panel, formatNumber } from "@/components/ui";
 import { postMaterialMovement } from "@/app/erp/actions";
 import { randomUUID } from "node:crypto";
+import { CsvDownload } from "@/components/csv-download";
+import { PrintButton } from "@/components/print-export";
 
 export default async function StockTransactionsPage({searchParams}:{searchParams:Promise<{error?:string;saved?:string}>}) {
   const params=await searchParams;
@@ -14,7 +16,7 @@ export default async function StockTransactionsPage({searchParams}:{searchParams
   const choices=(materials??[]).map((m)=>({value:String(m.id),label:`${m.code} · ${m.name} (${m.unit})`}));
   const rows=(transactions??[]) as Record<string,unknown>[];
   return <>
-    <PageHeader eyebrow="INVENTORY CONTROL" title="Stock Transactions" description="Record inward receipts and outward issues with traceable references."/>
+    <PageHeader eyebrow="INVENTORY CONTROL" title="Stock Transactions" description="Record inward receipts and outward issues with traceable references." actions={<><CsvDownload filename="BIC_Stock_Transactions.csv" rows={rows}/><PrintButton/></>}/>
     {params.error&&<ErrorNotice error={params.error}/>}
     {params.saved&&<div className="notice info">Stock movement saved and shared with the company.</div>}
     <Panel title="New Stock Movement" description="Use the same unit as the material master.">
