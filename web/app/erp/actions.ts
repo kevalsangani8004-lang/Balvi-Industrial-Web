@@ -187,8 +187,19 @@ export async function setMasterActive(form:FormData){
 }
 
 export async function deleteFinishedProduct(form:FormData){
-  return finish("/erp/finished-goods","balvi_delete_finished_product",{
+  const supabase=await createClient();
+  const productId=number(form,"product_id");
+  const {error}=await supabase.rpc("balvi_delete_finished_product" as never,{
     p_company_id:BALVI_COMPANY_ID,
-    p_product_id:number(form,"product_id"),
-  });
+    p_product_id:productId,
+  } as never);
+  if(error){
+    const message=error.message.includes("Could not find the function")
+      ? "Delete is unavailable because the Supabase delete migration has not been applied."
+      : error.message;
+    redirect(`/erp/finished-goods?error=${encodeURIComponent(message)}`);
+  }
+  revalidatePath("/erp/finished-goods");
+  revalidatePath("/erp");
+  redirect("/erp/finished-goods?saved=1");
 }
