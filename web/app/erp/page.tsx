@@ -19,7 +19,7 @@ export default async function DashboardPage({searchParams}:{searchParams:Promise
     supabase.from("finished_products").select("id,code,name,min_stock").eq("company_id",BALVI_COMPANY_ID).eq("active",true).limit(2000),
     supabase.from("production_entries").select("accepted_quantity,rejected_quantity,production_date").eq("company_id",BALVI_COMPANY_ID).gte("production_date",from).lte("production_date",to).limit(10000),
     supabase.from("dispatch_entries").select("quantity,dispatch_date").eq("company_id",BALVI_COMPANY_ID).gte("dispatch_date",from).lte("dispatch_date",to).limit(10000),
-    supabase.from("finished_stock_transactions").select("product_id,direction,quantity").eq("company_id",BALVI_COMPANY_ID).limit(10000),
+    supabase.from("finished_stock_transactions").select("product_id,direction,quantity").eq("company_id",BALVI_COMPANY_ID).limit(3000),
   ]);
   const movementByMaterial=new Map<string,number>();
   for(const tx of transactions.data??[]){
