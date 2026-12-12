@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/erp/actions";
 import { RealtimeSync } from "@/components/realtime-sync";
+import { GlobalSearch } from "@/components/global-search";
 
 const navigation = [
   ["/erp", "Overview", "⌂"],
@@ -32,7 +33,7 @@ export function AppShell({ children, displayName, companyName, roleKey, roleName
         <div className="sidebar-footer"><RealtimeSync /></div>
       </aside>
       <div className="main-column">
-        <header className="topbar" data-role={roleKey}><div><span className="eyebrow">BALVI ERP · {roleName}</span><strong>{companyName}</strong></div><div className="topbar-user"><span className="avatar">{(displayName || "B").slice(0,1).toUpperCase()}</span><span className="user-name">{displayName || "Company user"}</span><form action={signOut}><button className="button ghost" type="submit">Sign out</button></form></div></header>
+        <header className="topbar" data-role={roleKey}><div><span className="eyebrow">BALVI ERP · {roleName}</span><strong>{companyName}</strong></div><div className="topbar-actions"><GlobalSearch /><div className="topbar-user"><span className="avatar">{(displayName || "B").slice(0,1).toUpperCase()}</span><span className="user-name">{displayName || "Company user"}</span><form action={signOut}><button className="button ghost" type="submit">Sign out</button></form></div></div></header>
         <main className="page-content">{children}</main>
       </div>
     </div>
