@@ -3,6 +3,7 @@ import { BALVI_COMPANY_ID } from "@/lib/company";
 import { CsvDownload } from "@/components/csv-download";
 import { DataTable, Field, Metric, Notice, PageHeader, Panel, formatNumber } from "@/components/ui";
 import { PrintButton } from "@/components/print-export";
+import { FinishedTabs } from "@/components/finished-tabs";
 
 type Row=Record<string,string|number|boolean|null|undefined>;
 const today=new Date().toISOString().slice(0,10);const defaultFrom=`${today.slice(0,8)}01`;
@@ -22,6 +23,7 @@ export default async function ReportsPage({searchParams}:{searchParams:Promise<{
   const dispatchReport=ds.map(d=>({...d,product_label:`${prodMap.get(String(d.product_id))?.code??"?"} · ${prodMap.get(String(d.product_id))?.name??"Unknown"}`}));
   return <>
     <PageHeader eyebrow="MANAGEMENT INFORMATION" title="Reports" description="Review stock movements, accepted and rejected production, dispatches, and calibration due dates." actions={<><CsvDownload filename={`balvi-report-${from}-${to}.csv`} rows={[...prodReport,...dispatchReport]}/><PrintButton/></>}/>
+    <FinishedTabs/>
     <Panel title="Report period" description="Choose the date range for operational reports."><form method="get" className="form-grid" style={{alignItems:"end"}}><Field label="From" name="from" type="date" defaultValue={from}/><Field label="To" name="to" type="date" defaultValue={to}/><button className="button primary" type="submit">Apply dates</button></form></Panel>
     {errors.length>0&&<Notice kind="warn">One or more reports could not load because of database permissions or a missing migration. Open each report again after applying all migrations.</Notice>}
     <div className="kpi-row section-gap"><Metric label="Produced" value={formatNumber(ps.reduce((s,p)=>s+Number(p.quantity_produced??0),0))}/><Metric label="Accepted" value={formatNumber(ps.reduce((s,p)=>s+Number(p.accepted_quantity??0),0))}/><Metric label="Rejected" value={formatNumber(ps.reduce((s,p)=>s+Number(p.rejected_quantity??0),0))}/><Metric label="Dispatched" value={formatNumber(ds.reduce((s,d)=>s+Number(d.quantity??0),0))}/></div>

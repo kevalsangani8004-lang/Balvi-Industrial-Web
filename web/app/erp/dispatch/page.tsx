@@ -4,6 +4,7 @@ import { ChoiceField, DataTable, ErrorNotice, Field, Hidden, Metric, Notice, Pag
 import { postDispatch, reverseDispatchEntry } from "@/app/erp/actions";
 import { CsvDownload } from "@/components/csv-download";
 import { PrintButton } from "@/components/print-export";
+import { FinishedTabs } from "@/components/finished-tabs";
 
 type Row=Record<string,string|number|boolean|null|undefined>;
 const today=new Date().toISOString().slice(0,10);
@@ -22,6 +23,7 @@ export default async function DispatchPage({searchParams}:{searchParams:Promise<
   const productMap=new Map(ps.map(p=>[String(p.id),p]));
   return <>
     <PageHeader eyebrow="OUTBOUND LOGISTICS" title="Dispatch" description="Record customer dispatches with ownership checks and stock validation at commit time." actions={<><CsvDownload filename="BIC_Dispatch_Register.csv" rows={ds as unknown as Record<string,unknown>[]}/><PrintButton/></>}/>
+    <FinishedTabs/>
     {params.error&&<ErrorNotice error={params.error}/ >}{params.saved&&<div className="notice info">Dispatch saved. Finished stock and the dispatch register were updated atomically.</div>}
     {(productError||txError||dispatchError)&&<Notice kind="warn">Some dispatch data could not be loaded: {(productError??txError??dispatchError)?.message}.</Notice>}
     <div className="kpi-row section-gap"><Metric label="Dispatch records" value={ds.length}/><Metric label="Units dispatched (loaded)" value={formatNumber(ds.reduce((s,d)=>s+Number(d.quantity??0),0))}/><Metric label="Available products" value={choices.length}/></div>
