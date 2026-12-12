@@ -3,11 +3,13 @@ import { BALVI_COMPANY_ID } from "@/lib/company";
 import { DataTable, ErrorNotice, Field, Hidden, PageHeader, Panel } from "@/components/ui";
 import { saveFinishedProduct, setMasterActive } from "@/app/erp/actions";
 import { FinishedTabs } from "@/components/finished-tabs";
+import { CsvDownload } from "@/components/csv-download";
+import { PrintButton } from "@/components/print-export";
 
 type Row=Record<string,string|number|boolean|null|undefined>;
 
 function ProductForm({item}:{item?:Row}) {
-  return <form action={saveFinishedProduct} className="form-stack">
+  return <form id={item?"": "finished-product-form"} action={saveFinishedProduct} className="form-stack">
     {item?.id&&<Hidden name="id" value={String(item.id)}/>}
     <div className="form-grid">
       {item?<Field label="Product code" name="code" required readOnly defaultValue={item.code}/>:<Field label="Finished Product ID" name="code" readOnly defaultValue="Assigned on save"/>}
@@ -45,22 +47,28 @@ export default async function FinishedGoodsPage({searchParams}:{searchParams:Pro
     {params.saved&&<div className="notice info">Finished product saved.</div>}
     {error&&<div className="notice warn">Finished products could not be loaded: {error.message}</div>}
     <FinishedTabs/>
-    <Panel title="Finished Product Master" description="Create and edit the finished product master.">
-      <ProductForm/>
-    </Panel>
-    <Panel title="Finished Product Search" description="Search and edit existing products.">
+    <div className="product-master-actions"><button className="button" type="button" id="fp-clear-form">Clear Form</button><button className="button primary" type="submit" form="finished-product-form">Save Finished Product</button></div>
+    <section id="finished-product-form-wrap" className="hidden"><ProductForm/></section>
+    <Panel title="Product register" description="Search by product ID, name, category or part number.">
+      <div className="product-master-toolbar">
+        <input type="search" name="product_search" placeholder="Search product, ID, category, part..." form="product-master-search"/>
+        <select name="status" form="product-master-search" defaultValue="all"><option value="all">Active and inactive</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
+        <CsvDownload filename="BIC_Finished_Product_Master.csv" rows={rows as unknown as Record<string,unknown>[]}/>
+        <PrintButton label="Print / PDF"/>
+      </div>
+      <form id="product-master-search" method="get" className="hidden"/>
       <DataTable rows={rows} columns={[
-        {key:"code",label:"Finished ID"},
-        {key:"name",label:"Product name"},
-        {key:"category",label:"Category"},
-        {key:"part_no",label:"Drawing / Part"},
-        {key:"revision",label:"Revision"},
-        {key:"material_grade",label:"Material / Grade"},
+        {key:"code",label:"ID / Product",render:r=><><b>{String(r.code)}</b><div className="small-text">{String(r.name??"")}</div></>},
+        {key:"category",label:"Category / Part",render:r=><><span>{String(r.category||"—")}</span><div className="small-text">{String(r.part_no||"—")}</div></>},
+        {key:"dimensions",label:"Grades / Specifications",render:r=><><span>{String(r.material_grade||"—")}</span><div className="small-text">{String(r.dimensions||"—")}</div></>},
         {key:"unit",label:"Unit"},
-        {key:"location",label:"Location"},
+        {key:"ownership",label:"Ownership",render:r=><span>{r.ownership==="Customer"?"Customer Owned":"Company Owned"}</span>},
+        {key:"min_stock",label:"Minimum Stock",render:r=><span>{String(r.min_stock??0)}</span>},
+        {key:"location",label:"Location",render:r=><span>{String(r.location||"—")}</span>},
         {key:"active",label:"Status",render:r=>r.active?<span className="tag good">Active</span>:<span className="tag warn">Inactive</span>},
+        {key:"actions",label:"Actions",render:r=><div className="button-row"><button type="button" className="button small" onClick={() => document.getElementById(`edit-product-${r.id}`)?.showPopover?.()}>Edit</button>{canDeactivate&&<form action={setMasterActive} className="button-row"><Hidden name="entity" value="finished_products"/><Hidden name="numeric_id" value={String(r.id)}/><Hidden name="active" value={r.active===true?"false":"true"}/><button className="button small" type="submit">{r.active===true?"Deactivate":"Activate"}</button></form>}<button type="button" className="button small danger">Delete</button></div>},
       ]} empty="No finished products found."/>
-      <div className="notice-list section-gap">{rows.map((product)=><details key={String(product.id)} className="panel" style={{margin:0,padding:"12px 14px",boxShadow:"none"}}><summary style={{cursor:"pointer",fontWeight:700,fontSize:12}}>{product.code} · {product.name}</summary><div className="divider"/><ProductForm item={product}/>{canDeactivate&&<form action={setMasterActive} className="button-row section-gap"><Hidden name="entity" value="finished_products"/><Hidden name="numeric_id" value={String(product.id)}/><Hidden name="active" value={product.active===true?"false":"true"}/><button className="button small" type="submit">{product.active===true?"Deactivate":"Activate"}</button></form>}</details>)}</div>
+      {rows.map((product)=><div id={`edit-product-${product.id}`} popover="auto" className="product-edit-popover" key={String(product.id)}><div className="panel"><h2>Edit {String(product.name)}</h2><ProductForm item={product}/></div></div>)}
     </Panel>
   </>;
 }
