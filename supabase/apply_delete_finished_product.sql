@@ -10,6 +10,7 @@ begin
     or exists(select 1 from public.finished_stock_transactions where company_id=p_company_id and product_id=p_product_id)
     or exists(select 1 from public.production_entries where company_id=p_company_id and product_id=p_product_id)
     or exists(select 1 from public.dispatch_entries where company_id=p_company_id and product_id=p_product_id)
+    or exists(select 1 from public.warehouse_box_items where company_id=p_company_id and product_id=p_product_id)
   then
     raise exception 'This finished product cannot be deleted because stock, BOM, production or dispatch records depend on it';
   end if;

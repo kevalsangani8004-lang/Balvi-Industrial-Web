@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { BALVI_COMPANY_ID } from "@/lib/company";
-import { createAdminClient } from "@/lib/supabase/admin";
 
 function text(form: FormData, key: string, fallback = "") { return String(form.get(key) ?? fallback).trim(); }
 function number(form: FormData, key: string, fallback = 0) { const n = Number(form.get(key) ?? fallback); return Number.isFinite(n) ? n : fallback; }
@@ -189,29 +188,16 @@ export async function setMasterActive(form:FormData){
 
 export async function deleteFinishedProduct(form:FormData){
   const productId=number(form,"product_id");
-  let admin;
-  try {
-    admin=createAdminClient();
-  } catch {
-    redirect("/erp/finished-goods?error=SUPABASE_SERVICE_ROLE_KEY+is+required+for+product+deletion");
-  }
-  const [{count:bomCount},{count:stockCount},{count:productionCount},{count:dispatchCount},{count:boxCount}] = await Promise.all([
-    admin.from("finished_bom").select("id",{count:"exact",head:true}).eq("company_id",BALVI_COMPANY_ID).eq("product_id",productId),
-    admin.from("finished_stock_transactions").select("id",{count:"exact",head:true}).eq("company_id",BALVI_COMPANY_ID).eq("product_id",productId),
-    admin.from("production_entries").select("id",{count:"exact",head:true}).eq("company_id",BALVI_COMPANY_ID).eq("product_id",productId),
-    admin.from("dispatch_entries").select("id",{count:"exact",head:true}).eq("company_id",BALVI_COMPANY_ID).eq("product_id",productId),
-    admin.from("warehouse_box_items").select("id",{count:"exact",head:true}).eq("company_id",BALVI_COMPANY_ID).eq("product_id",productId),
-  ]);
-  if((bomCount??0)+(stockCount??0)+(productionCount??0)+(dispatchCount??0)+(boxCount??0)>0){
-    redirect("/erp/finished-goods?error=This+finished+product+cannot+be+deleted+because+stock%2C+BOM%2C+production%2C+dispatch+or+box+records+depend+on+it");
-  }
-  const {error}=await admin
-    .from("finished_products")
-    .delete()
-    .eq("company_id",BALVI_COMPANY_ID)
-    .eq("id",productId);
+  const supabase=await createClient();
+  const {error}=await supabase.rpc("balvi_delete_finished_product" as never,{
+    p_company_id:BALVI_COMPANY_ID,
+    p_product_id:productId,
+  } as never);
   if(error){
-    redirect(`/erp/finished-goods?error=${encodeURIComponent(error.message)}`);
+    const message=error.message.includes("Could not find the function")
+      ? "Delete migration is not applied in Supabase."
+      : error.message;
+    redirect(`/erp/finished-goods?error=${encodeURIComponent(message)}`);
   }
   revalidatePath("/erp/finished-goods");
   revalidatePath("/erp");
