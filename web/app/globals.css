@@ -176,6 +176,7 @@ tbody tr:hover td{background:#fafcff}
 .product-edit-popover{border:0;padding:0;background:transparent;max-width:min(900px,calc(100vw - 40px))}
 .product-edit-popover::backdrop{background:#0b193a55}
 .product-edit-popover .panel{max-height:80vh;overflow:auto}
+.product-edit-panel{margin-top:18px}
 
 @media(max-width:1050px){
   .box-line{grid-template-columns:minmax(160px,1fr) minmax(160px,1fr) 100px 80px auto}

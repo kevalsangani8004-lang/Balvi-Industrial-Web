@@ -9,7 +9,7 @@ import { PrintButton } from "@/components/print-export";
 type Row=Record<string,string|number|boolean|null|undefined>;
 
 function ProductForm({item}:{item?:Row}) {
-  return <form id={item?"": "finished-product-form"} action={saveFinishedProduct} className="form-stack">
+  return <form id={item?`edit-product-form-${item.id}`:"finished-product-form"} action={saveFinishedProduct} className="form-stack">
     {item?.id&&<Hidden name="id" value={String(item.id)}/>}
     <div className="form-grid">
       {item?<Field label="Product code" name="code" required readOnly defaultValue={item.code}/>:<Field label="Finished Product ID" name="code" readOnly defaultValue="Assigned on save"/>}
@@ -33,7 +33,7 @@ function ProductForm({item}:{item?:Row}) {
   </form>;
 }
 
-export default async function FinishedGoodsPage({searchParams}:{searchParams:Promise<{error?:string;saved?:string}>}){
+export default async function FinishedGoodsPage({searchParams}:{searchParams:Promise<{error?:string;saved?:string;edit?:string}>}) {
   const params=await searchParams;
   const supabase=await createClient();
   const [{data:products,error},{data:canDeactivate}] = await Promise.all([
@@ -47,8 +47,10 @@ export default async function FinishedGoodsPage({searchParams}:{searchParams:Pro
     {params.saved&&<div className="notice info">Finished product saved.</div>}
     {error&&<div className="notice warn">Finished products could not be loaded: {error.message}</div>}
     <FinishedTabs/>
-    <div className="product-master-actions"><button className="button" type="button" id="fp-clear-form">Clear Form</button><button className="button primary" type="submit" form="finished-product-form">Save Finished Product</button></div>
-    <section id="finished-product-form-wrap" className="hidden"><ProductForm/></section>
+    <div className="product-master-actions"><button className="button" type="reset" form="finished-product-form">Clear Form</button><button className="button primary" type="submit" form="finished-product-form">Save Finished Product</button></div>
+    <Panel title="Finished Product Master" description="Create a finished product.">
+      <ProductForm/>
+    </Panel>
     <Panel title="Product register" description="Search by product ID, name, category or part number.">
       <div className="product-master-toolbar">
         <input type="search" name="product_search" placeholder="Search product, ID, category, part..." form="product-master-search"/>
@@ -66,9 +68,9 @@ export default async function FinishedGoodsPage({searchParams}:{searchParams:Pro
         {key:"min_stock",label:"Minimum Stock",render:r=><span>{String(r.min_stock??0)}</span>},
         {key:"location",label:"Location",render:r=><span>{String(r.location||"—")}</span>},
         {key:"active",label:"Status",render:r=>r.active?<span className="tag good">Active</span>:<span className="tag warn">Inactive</span>},
-        {key:"actions",label:"Actions",render:r=><div className="button-row"><button type="button" className="button small" onClick={() => document.getElementById(`edit-product-${r.id}`)?.showPopover?.()}>Edit</button>{canDeactivate&&<form action={setMasterActive} className="button-row"><Hidden name="entity" value="finished_products"/><Hidden name="numeric_id" value={String(r.id)}/><Hidden name="active" value={r.active===true?"false":"true"}/><button className="button small" type="submit">{r.active===true?"Deactivate":"Activate"}</button></form>}<button type="button" className="button small danger">Delete</button></div>},
+        {key:"actions",label:"Actions",render:r=><div className="button-row"><a className="button small" href={`?edit=${String(r.id)}#edit-product-${r.id}`}>Edit</a>{canDeactivate&&<form action={setMasterActive} className="button-row"><Hidden name="entity" value="finished_products"/><Hidden name="numeric_id" value={String(r.id)}/><Hidden name="active" value={r.active===true?"false":"true"}/><button className="button small" type="submit">{r.active===true?"Deactivate":"Activate"}</button></form>}<button type="button" className="button small danger">Delete</button></div>},
       ]} empty="No finished products found."/>
-      {rows.map((product)=><div id={`edit-product-${product.id}`} popover="auto" className="product-edit-popover" key={String(product.id)}><div className="panel"><h2>Edit {String(product.name)}</h2><ProductForm item={product}/></div></div>)}
+      {params.edit&&rows.filter((product)=>String(product.id)===params.edit).map((product)=><div id={`edit-product-${product.id}`} className="product-edit-panel" key={String(product.id)}><div className="panel"><h2>Edit {String(product.name)}</h2><ProductForm item={product}/></div></div>)}
     </Panel>
   </>;
 }
