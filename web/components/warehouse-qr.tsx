@@ -47,7 +47,7 @@ export function WarehouseCameraScanner() {
           if (code) {
             try {
               const url = new URL(code, window.location.origin);
-              if (url.pathname.startsWith("/erp/warehouse/scan")) {
+              if (url.pathname.startsWith("/erp/warehouse/scan") && url.searchParams.get("box")) {
                 setOpen(false);
                 router.push(`${url.pathname}${url.search}`);
                 break;

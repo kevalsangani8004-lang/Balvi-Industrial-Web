@@ -85,6 +85,30 @@ export async function saveFinishedProduct(form: FormData) {
   });
 }
 
+export async function saveWarehouseBox(form: FormData) {
+  let items: unknown[] = [];
+  try {
+    items = JSON.parse(text(form,"items","[]"));
+  } catch {
+    redirect("/erp/warehouse?error=Invalid box contents");
+  }
+  return finish("/erp/warehouse","balvi_save_warehouse_box",{
+    p_company_id:BALVI_COMPANY_ID,
+    p_box_id:text(form,"box_id"),
+    p_name:text(form,"name"),
+    p_location:text(form,"location"),
+    p_items:items,
+  });
+}
+
+export async function setWarehouseBoxActive(form: FormData) {
+  return finish("/erp/warehouse","balvi_set_warehouse_box_active",{
+    p_company_id:BALVI_COMPANY_ID,
+    p_box_id:text(form,"box_id"),
+    p_active:text(form,"active")==="true",
+  });
+}
+
 export async function postFinishedInward(form: FormData) {
   return finish("/erp/finished-goods", "balvi_post_finished_inward", {
     p_company_id: BALVI_COMPANY_ID, p_idempotency_key: text(form,"idempotency_key"), p_product_id: number(form,"product_id"),
