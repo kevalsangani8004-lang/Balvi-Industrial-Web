@@ -163,6 +163,10 @@ tbody tr:hover td{background:#fafcff}
 .box-lines{display:grid;gap:10px}
 .box-line{display:grid;grid-template-columns:minmax(180px,1.2fr) minmax(180px,1.2fr) 120px 90px auto;gap:8px;align-items:end;border:1px solid var(--line);border-radius:9px;padding:10px;background:#fafbfc}
 .box-line .field{min-width:0}
+.finished-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}
+.finished-tabs a{display:inline-flex;padding:9px 13px;border-radius:8px;background:#edf2fa;color:#27466f;font-size:12px;font-weight:700}
+.finished-tabs a.active,.finished-tabs a:hover{background:#2357a5;color:#fff}
+.box-label-actions{display:grid!important;grid-template-columns:1fr;gap:7px}
 
 @media(max-width:1050px){
   .box-line{grid-template-columns:minmax(160px,1fr) minmax(160px,1fr) 100px 80px auto}

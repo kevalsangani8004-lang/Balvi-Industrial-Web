@@ -24,8 +24,8 @@ export default async function WarehouseBoxScanPage({searchParams}:{searchParams:
         {key:"unit",label:"Unit"},
       ]} empty="No products are stored in this box."/>
       <div className="button-row section-gap">
-        <Link className="button primary" href={`/erp/warehouse?box=${encodeURIComponent(boxId)}`}>Edit box name / products</Link>
-        <Link className="button" href="/erp/warehouse">Back to warehouse</Link>
+        <Link className="button primary" href={`/erp/finished-goods?box=${encodeURIComponent(boxId)}#finished-boxes`}>Edit box name / products</Link>
+        <Link className="button" href="/erp/finished-goods#finished-boxes">Back to finished products</Link>
       </div>
     </Panel>
   </>;

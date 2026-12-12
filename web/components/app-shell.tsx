@@ -11,7 +11,6 @@ const navigation = [
   ["/erp", "Dashboard", "▦"],
   ["/erp/materials", "Materials Master", "▤"],
   ["/erp/finished-goods", "Finished Products", "▣"],
-  ["/erp/warehouse", "Warehouse", "▤"],
   ["/erp/calibration", "Calibration & Instruments", "◷"],
   ["/erp/admin", "Admin & Users", "♙"],
   ["/erp/settings", "Backup & Settings", "⚙"],
