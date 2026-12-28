@@ -17,7 +17,7 @@ export default async function FinishedRejectionsPage(){
     <PageHeader eyebrow="PRODUCT CONTROL" title="Finished Product Management" description="Rejected and rejected-production records." actions={<><CsvDownload filename="BIC_Rejects_Report.csv" rows={rows}/><PrintButton/></>}/>
     <FinishedTabs/>
     <Panel title="Reject / Rejections" description="Production records containing rejected quantity.">
-      <DataTable rows={rows} columns={[
+      <DataTable searchPlaceholder="Search records…" rows={rows} columns={[
         {key:"production_date",label:"Date"},
         {key:"entry_no",label:"Entry"},
         {key:"product_label",label:"Product"},
@@ -29,3 +29,4 @@ export default async function FinishedRejectionsPage(){
     </Panel>
   </>;
 }
+

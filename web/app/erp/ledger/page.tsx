@@ -15,10 +15,12 @@ export default async function StockLedgerPage({searchParams}:{searchParams:Promi
   const selected=(materials??[]).find((m)=>String(m.id)===materialId);
   const list=(transactions??[]).filter((t)=>!materialId||String(t.material_id)===materialId);
   let balance=selected?Number(selected.opening_quantity??0):0;
-  const rows=list.map((tx):Record<string,unknown>=>{
+  const rows: Record<string,unknown>[] = [];
+  for (const tx of list) {
     balance+=tx.movement==="Inward"?Number(tx.quantity??0):-Number(tx.quantity??0);
-    return {...tx,balance};
-  }).reverse();
+    rows.push({...tx,balance});
+  }
+  rows.reverse();
   return <>
     <PageHeader eyebrow="INVENTORY CONTROL" title="Stock Ledger" description="Review running balances and trace every material movement." actions={<><CsvDownload filename="BIC_Stock_Ledger.csv" rows={rows}/><PrintButton/></>}/>
     <Panel title="Stock Ledger" description="Select a material to calculate its running balance.">
@@ -48,3 +50,4 @@ export default async function StockLedgerPage({searchParams}:{searchParams:Promi
     </Panel>
   </>;
 }
+

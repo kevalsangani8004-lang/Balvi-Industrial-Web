@@ -16,19 +16,20 @@ function ProductForm({item}:{item?:Row}) {
       {item?<Field label="Product code" name="code" required readOnly defaultValue={item.code}/>:<Field label="Finished Product ID" name="code" readOnly defaultValue="Assigned on save"/>}
       <Field label="Product name" name="name" required defaultValue={item?.name}/>
       <Field label="Category" name="category" defaultValue={item?.category}/>
+      <Field label="Product Description" name="description" type="textarea" className="full-span" defaultValue={item?.description}/>
       <Field label="Drawing / Part Number" name="part_no" defaultValue={item?.part_no}/>
       <Field label="Revision" name="revision" defaultValue={item?.revision}/>
       <Field label="Material / Grade" name="material_grade" defaultValue={item?.material_grade}/>
-      <Field label="Dimensions and Specifications" name="dimensions" defaultValue={item?.dimensions}/>
+      <Field label="Dimensions and Specifications" className="span-two" name="dimensions" defaultValue={item?.dimensions}/>
       <Field label="Unit" name="unit" required defaultValue={item?.unit??"PCS"} options={["PCS","KG","M","SET","LTR","BOX","PAIR","Other"]}/>
       <Field label="Standard Weight per Piece" name="weight_per_piece" type="number" min="0" step="0.000001" defaultValue={item?.weight_per_piece}/>
       <Field label="Minimum Stock Level" name="min_stock" type="number" min="0" step="0.000001" defaultValue={item?.min_stock??0}/>
       <Field label="Storage Location / Rack" name="location" defaultValue={item?.location}/>
-      <Field label="Product Ownership" name="ownership" options={["Company","Customer"]} defaultValue={item?.ownership??"Company Owned"}/>
+      <Field label="Product Ownership" name="ownership" options={["Company","Customer"]} defaultValue={item?.ownership??"Company"}/>
       <Field label="Owner / Customer" name="owner_party" defaultValue={item?.owner_party}/>
       <Field label="Status" name="status" options={["Active","Inactive"]} defaultValue={item?.active===false?"Inactive":"Active"}/>
-      <Field label="Remarks" name="remarks" defaultValue={item?.remarks}/>
-      <Field label="Product Description" name="description" defaultValue={item?.description}/>
+      <Field label="Remarks" type="textarea" className="full-span" name="remarks" defaultValue={item?.remarks}/>
+      
     </div>
     <div className="button-row" style={{justifyContent:"flex-end"}}><button className="button" type="reset">Clear Form</button><button className="button primary" type="submit">Save Finished Product</button></div>
   </form>;
@@ -53,14 +54,8 @@ export default async function FinishedGoodsPage({searchParams}:{searchParams:Pro
       <ProductForm/>
     </Panel>
     <Panel title="Product register" description="Search by product ID, name, category or part number.">
-      <div className="product-master-toolbar">
-        <input type="search" name="product_search" placeholder="Search product, ID, category, part..." form="product-master-search"/>
-        <select name="status" form="product-master-search" defaultValue="all"><option value="all">Active and inactive</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
-        <CsvDownload filename="BIC_Finished_Product_Master.csv" rows={rows as unknown as Record<string,unknown>[]}/>
-        <PrintButton label="Print / PDF"/>
-      </div>
-      <form id="product-master-search" method="get" className="hidden"/>
-      <DataTable rows={rows} columns={[
+      <div className="product-master-toolbar"><CsvDownload filename="BIC_Finished_Product_Master.csv" rows={rows as unknown as Record<string,unknown>[]}/><PrintButton label="Print / PDF"/></div>
+      <DataTable searchPlaceholder="Search product, ID, category, part…" filters={[{key:"master_status",label:"Active and inactive"}]} rows={rows.map(row=>({...row,master_status:row.active?"Active":"Inactive"}))} columns={[
         {key:"code",label:"ID / Product",render:r=><><b>{String(r.code)}</b><div className="small-text">{String(r.name??"")}</div></>},
         {key:"category",label:"Category / Part",render:r=><><span>{String(r.category||"—")}</span><div className="small-text">{String(r.part_no||"—")}</div></>},
         {key:"dimensions",label:"Grades / Specifications",render:r=><><span>{String(r.material_grade||"—")}</span><div className="small-text">{String(r.dimensions||"—")}</div></>},
@@ -75,3 +70,4 @@ export default async function FinishedGoodsPage({searchParams}:{searchParams:Pro
     </Panel>
   </>;
 }
+

@@ -21,7 +21,7 @@ export default async function FinishedStockPage(){
     <PageHeader eyebrow="PRODUCT CONTROL" title="Finished Product Management" description="Finished stock and availability." actions={<><CsvDownload filename="BIC_Finished_Stock.csv" rows={rows}/><PrintButton/></>}/>
     <FinishedTabs/>
     <Panel title="Finished Stock" description="Calculated from production, inward and dispatch transactions.">
-      <DataTable rows={rows} columns={[
+      <DataTable searchPlaceholder="Search records…" rows={rows} columns={[
         {key:"code",label:"Code"},
         {key:"name",label:"Product"},
         {key:"unit",label:"Unit"},
@@ -32,3 +32,4 @@ export default async function FinishedStockPage(){
     </Panel>
   </>;
 }
+

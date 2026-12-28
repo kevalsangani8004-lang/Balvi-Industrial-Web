@@ -17,7 +17,7 @@ export default async function FinishedProductHistoryPage(){
     <PageHeader eyebrow="PRODUCT CONTROL" title="Finished Product Management" description="Complete finished-product transaction history." actions={<><CsvDownload filename="BIC_Finished_Product_History.csv" rows={rows}/><PrintButton/></>}/>
     <FinishedTabs/>
     <Panel title="Product History" description="Production, inward, dispatch and reversal movements.">
-      <DataTable rows={rows} columns={[
+      <DataTable searchPlaceholder="Search records…" rows={rows} columns={[
         {key:"tx_date",label:"Date"},
         {key:"tx_no",label:"Reference"},
         {key:"product_label",label:"Product"},
@@ -29,3 +29,4 @@ export default async function FinishedProductHistoryPage(){
     </Panel>
   </>;
 }
+

@@ -1,5 +1,112 @@
-import { redirect } from "next/navigation";
+import Link from "next/link";
+import { FormDialog, WorkspaceTabs } from "@/components/workspace";
+import { createClient } from "@/lib/supabase/server";
+import { BALVI_COMPANY_ID } from "@/lib/company";
+import { ChoiceField, DataTable, ErrorNotice, Field, Hidden, Metric, Notice, PageHeader, Panel, formatNumber, stockBadge } from "@/components/ui";
+import { postMaterialMovement, reverseMaterialTransaction, saveMaterial, setMasterActive } from "@/app/erp/actions";
 
-export default function MaterialsPage() {
-  redirect("/erp/ledger");
+type Material = Record<string,string|number|boolean|null|undefined>;
+const today = new Date().toISOString().slice(0,10);
+
+function MaterialForm({ item }: { item?: Material }) {
+  return <form action={saveMaterial} className="form-stack">
+    {item?.id && <Hidden name="id" value={String(item.id)} />}
+    <div className="form-grid">
+      <Field label="Material code" name="code" required defaultValue={item?.code} />
+      <Field label="Material name" name="name" required defaultValue={item?.name} />
+      <Field label="Type / category" name="material_type" defaultValue={item?.material_type} />
+      <Field label="Grade" name="grade" defaultValue={item?.grade} />
+      <Field label="Shape" name="shape" defaultValue={item?.shape} />
+      <Field label="Dimensions / specification" name="dimensions" defaultValue={item?.dimensions} />
+      <Field label="Diameter" name="diameter" defaultValue={item?.diameter} />
+      <Field label="Thickness" name="thickness" defaultValue={item?.thickness} />
+      <Field label="Width" name="width" defaultValue={item?.width} />
+      <Field label="Length" name="length" defaultValue={item?.length} />
+      <Field label="Unit" name="unit" required defaultValue={item?.unit} placeholder="kg, pcs, m…" />
+      <Field label="Opening stock" name="opening_quantity" type="number" step="0.000001" min="0" defaultValue={item?.opening_quantity ?? 0} />
+      <Field label="Minimum stock" name="minimum_quantity" type="number" step="0.000001" min="0" defaultValue={item?.minimum_quantity ?? 0} />
+      <Field label="Ownership" name="ownership" options={["Company","Customer"]} defaultValue={item?.ownership ?? "Company"} />
+      <Field label="Owner / customer" name="owner_party" defaultValue={item?.owner_party} />
+      <Field label="Storage location" name="location" defaultValue={item?.location} />
+      <Field label="Notes" name="notes" defaultValue={item?.notes} />
+    </div>
+    <div className="form-actions"><button className="button" type="reset">Clear Form</button><button className="button primary" type="submit">{item ? "Save material changes" : "Add material"}</button></div>
+  </form>;
+}
+
+export default async function MaterialsPage({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
+  const params = await searchParams;
+  const supabase = await createClient();
+  const [{ data: materials, error: materialError }, { data: transactions, error: txError }, { data: canDeactivate }] = await Promise.all([
+    supabase.from("materials").select("*").eq("company_id", BALVI_COMPANY_ID).order("code").limit(2000),
+    supabase.from("material_transactions").select("*").eq("company_id", BALVI_COMPANY_ID).order("transaction_date",{ascending:false}).limit(2000),
+    supabase.rpc("balvi_has_permission" as never,{p_company_id:BALVI_COMPANY_ID,p_permission_key:"materials.delete"} as never),
+  ]);
+  const {data:canReverse}=await supabase.rpc("balvi_has_permission" as never,{p_company_id:BALVI_COMPANY_ID,p_permission_key:"transactions.delete"} as never);
+  const list = (materials ?? []) as Material[];
+  const txs = (transactions ?? []) as Material[];
+  const balances = new Map<string,number>();
+  for (const m of list) balances.set(String(m.id),Number(m.opening_quantity ?? 0));
+  for (const t of txs) balances.set(String(t.material_id),(balances.get(String(t.material_id)) ?? 0) + (t.movement === "Inward" ? 1 : -1) * Number(t.quantity ?? 0));
+  const rows:Material[] = list.map((m):Material => ({ ...m, balance: balances.get(String(m.id)) ?? 0 }));
+  const choices = list.filter(m=>m.active===true).map((m) => ({ value:String(m.id), label:`${m.code} · ${m.name} (${formatNumber(balances.get(String(m.id)))} ${m.unit})` }));
+  const token = crypto.randomUUID();
+  return <>
+    <PageHeader title="Material Management" description="Materials, stock movements, ledger and reports" />
+    {params.error && <ErrorNotice error={params.error} />}
+    {params.saved && <Notice>Saved successfully.</Notice>}
+    {(materialError || txError) && <Notice kind="warn">Some data could not be loaded: {(materialError ?? txError)?.message}. Check your connection and access permissions.</Notice>}
+    <WorkspaceTabs tabs={[
+      {id:"master",label:"Materials Master",content:<>
+        <div className="subsection-heading"><div><h2>Materials Master</h2><p className="muted">Define material type, grade, size, ownership and reorder level</p></div>
+          <FormDialog id="new-material" title="Add Material" trigger="＋ Add Material"><Panel title="Material master" description="Register an item with its dimensions, grade, unit, ownership, and opening balance."><MaterialForm /></Panel></FormDialog>
+        </div>
+        <Panel title="Current stock" description="Balances include opening stock and the loaded movement history.">
+          <DataTable searchPlaceholder="Search code, material, grade, size…" filters={[{key:"material_type",label:"All material types"},{key:"ownership",label:"All ownership"}]} rows={rows} columns={[
+            {key:"code",label:"Code"},{key:"name",label:"Material"},{key:"grade",label:"Grade"},{key:"material_type",label:"Type"},{key:"ownership",label:"Ownership"},
+            {key:"balance",label:"Available",render:(r)=><b>{formatNumber(r.balance)} {String(r.unit ?? "")}</b>},
+            {key:"status",label:"Status",render:(r)=>stockBadge(Number(r.balance),Number(r.minimum_quantity))},
+            {key:"active",label:"Master",render:r=>r.active?<span className="tag good">Active</span>:<span className="tag warn">Inactive</span>},
+            {key:"location",label:"Location"},
+          ]} empty="No materials found. Add the first material using the form." />
+        </Panel>
+        <Panel title="Edit material details" description="Expand an item to revise its master data.">
+          <div className="notice-list">{rows.map((item)=><details key={String(item.id)} className="panel" style={{margin:0,padding:"12px 14px",boxShadow:"none"}}><summary style={{cursor:"pointer",fontWeight:700,fontSize:12}}>{item.code} · {item.name}{item.active===true?"":" · Inactive"}</summary><div className="divider" /><MaterialForm item={item} />{(item.active===true?canDeactivate:canDeactivate)&&<form action={setMasterActive} className="button-row section-gap"><Hidden name="entity" value="materials"/><Hidden name="text_id" value={String(item.id)}/><Hidden name="active" value={item.active===true?"false":"true"}/><button className="button small" type="submit">{item.active===true?"Deactivate material":"Reactivate material"}</button></form>}</details>)}</div>
+        </Panel>
+      </>},
+      {id:"transactions",label:"Stock Transactions",content:<>
+        <div className="subsection-heading"><div><h2>Stock Transactions</h2><p className="muted">Record inward receipts and outward issues with traceable references</p></div></div>
+        <Panel title="Post stock movement" description="Outward entries are blocked when available stock is insufficient.">
+          {choices.length ? <form action={postMaterialMovement} className="form-stack"><Hidden name="idempotency_key" value={token} /><div className="form-grid">
+            <ChoiceField label="Material" name="material_id" choices={choices} required />
+            <ChoiceField label="Movement" name="movement" choices={[{value:"Inward",label:"Inward / receive"},{value:"Outward",label:"Outward / issue"}]} required />
+            <Field label="Date" name="transaction_date" type="date" required defaultValue={today} />
+            <Field label="Quantity" name="quantity" type="number" step="0.000001" min="0.000001" required />
+            <Field label="Party / customer" name="party" />
+            <Field label="Reference / document" name="reference" />
+            <Field label="Location" name="location" />
+            <Field label="Remarks" name="remarks" />
+          </div><button className="button primary" type="submit">Post movement</button></form> : <Notice kind="warn">Add a material before posting its first movement.</Notice>}
+        </Panel>
+      </>},
+      {id:"ledger",label:"Stock Ledger",content:<>
+        <div className="kpi-row"><Metric label="Active materials" value={rows.filter(m=>m.active===true).length} /><Metric label="Low stock" value={rows.filter(m=>m.active===true&&Number(m.balance)<=Number(m.minimum_quantity)).length} tone="warn" /><Metric label="Stock movements loaded" value={txs.length} /></div>
+        <Panel title="Current stock" description="Balances include opening stock and the loaded movement history.">
+          <DataTable searchPlaceholder="Search code, material, grade, size…" filters={[{key:"material_type",label:"All material types"},{key:"ownership",label:"All ownership"}]} rows={rows} columns={[
+            {key:"code",label:"Code"},{key:"name",label:"Material"},{key:"grade",label:"Grade"},{key:"material_type",label:"Type"},{key:"ownership",label:"Ownership"},
+            {key:"balance",label:"Available",render:(r)=><b>{formatNumber(r.balance)} {String(r.unit ?? "")}</b>},
+            {key:"status",label:"Status",render:(r)=>stockBadge(Number(r.balance),Number(r.minimum_quantity))},
+            {key:"active",label:"Master",render:r=>r.active?<span className="tag good">Active</span>:<span className="tag warn">Inactive</span>},
+            {key:"location",label:"Location"},
+          ]} empty="No materials found. Add the first material using the form." />
+        </Panel>
+        <Panel title="Recent stock ledger" description="Latest 100 movements. Reversals create a linked movement and keep the original for audit."><DataTable searchPlaceholder="Search movement, party, reference…" filters={[{key:"movement",label:"All movements"}]} rows={txs.slice(0,100)} columns={[
+          {key:"transaction_date",label:"Date"},{key:"material_id",label:"Material ID"},{key:"movement",label:"Movement"},
+          {key:"quantity",label:"Quantity",render:(r)=>formatNumber(r.quantity)},{key:"party",label:"Party"},{key:"reference",label:"Reference"},
+          ...(canReverse?[{key:"reverse",label:"Correction",render:(r:Record<string,unknown>)=>r.reverses_transaction_id?<span className="tag">Reversal</span>:<form action={reverseMaterialTransaction} className="button-row"><Hidden name="transaction_id" value={String(r.id)}/><Hidden name="idempotency_key" value={crypto.randomUUID()}/><input name="reason" aria-label="Reason for reversal" placeholder="Reason" required style={{width:100,padding:6,fontSize:10}}/><button className="button small" type="submit">Reverse</button></form>}] as const:[]),
+        ]} empty="No movements posted yet." /></Panel>
+      </>},
+      {id:"reports",label:"Reports & Export",content:<Panel title="Material Reports" description="Review stock movements for a selected date range and download CSV reports."><Link className="button primary" href="/erp/reports">Open Reports & Export</Link></Panel>},
+    ]} />
+  </>;
 }

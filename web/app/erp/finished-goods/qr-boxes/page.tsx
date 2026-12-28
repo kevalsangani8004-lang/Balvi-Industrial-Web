@@ -1,3 +1,4 @@
+import Image from "next/image";
 import QRCode from "qrcode";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
@@ -49,7 +50,7 @@ export default async function FinishedQrBoxesPage({searchParams}:{searchParams:P
     </div>
     <Panel title="QR Box Inventory" description={`${labels.length} boxes`}>
       {labels.length?<div className="qr-label-grid">{labels.map(box=><article className="qr-label" key={String(box.id)}>
-        <img src={box.qr} alt={`QR code for ${String(box.name)}`} width={160} height={160}/>
+        <Image unoptimized src={box.qr} alt={`QR code for ${String(box.name)}`} width={160} height={160}/>
         <div><b>{String(box.id)}</b><strong>{String(box.name)}</strong><span>{String(box.location||"No location")}</span><span>{itemRows.filter(i=>i.box_id===box.id).length} product lines</span></div>
         <div className="box-label-actions">
           <a className="button small" href={`/erp/finished-goods/qr-boxes?box=${encodeURIComponent(String(box.id))}`}>Edit</a>
@@ -57,7 +58,7 @@ export default async function FinishedQrBoxesPage({searchParams}:{searchParams:P
         </div>
       </article>)}</div>:<div className="empty-state">No QR boxes created.</div>}
     </Panel>
-    <Panel title="All QR boxes"><DataTable rows={boxRows as Record<string,unknown>[]} columns={[
+    <Panel title="All QR boxes"><DataTable searchPlaceholder="Search records…" rows={boxRows as Record<string,unknown>[]} columns={[
       {key:"id",label:"Box ID"},
       {key:"name",label:"Box name"},
       {key:"location",label:"Location"},
@@ -65,3 +66,4 @@ export default async function FinishedQrBoxesPage({searchParams}:{searchParams:P
     ]} empty="No boxes created."/></Panel>
   </>;
 }
+

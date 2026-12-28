@@ -28,11 +28,8 @@ export function GlobalSearch() {
 
   useEffect(() => {
     const term = query.trim().toLowerCase();
-    if (!term) {
-      setResults([]);
-      setOpen(false);
-      return;
-    }
+    if (!term) return;
+    let cancelled = false;
 
     const timer = window.setTimeout(async () => {
       const supabase = createBrowserClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -54,10 +51,11 @@ export function GlobalSearch() {
         const text = [row.code, row.name, row.part_no].join(" ");
         if (text.toLowerCase().includes(term)) found.push({ label: `${row.code} · ${row.name}`, detail: "Finished Goods", href: "/erp/finished-goods" });
       }
+      if (cancelled) return;
       setResults(found.slice(0, 12));
       setOpen(true);
     }, 180);
-    return () => window.clearTimeout(timer);
+    return () => { cancelled = true; window.clearTimeout(timer); };
   }, [query]);
 
   return (
@@ -65,7 +63,7 @@ export function GlobalSearch() {
       <input
         type="search"
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(event) => { setQuery(event.target.value); if (!event.target.value.trim()) { setResults([]); setOpen(false); } }}
         onFocus={() => query && setOpen(true)}
         placeholder="Search parties, instruments, products..."
         aria-label="Search ERP records"
@@ -88,3 +86,4 @@ export function GlobalSearch() {
     </div>
   );
 }
+

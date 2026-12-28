@@ -29,7 +29,7 @@ export default async function ProductionPage({searchParams}:{searchParams:Promis
     {params.error&&<ErrorNotice error={params.error}/ >}{params.saved&&<div className="notice info">Production posted. Accepted quantity and stock movements were committed together.</div>}
     {(productError||materialError||entryError)&&<Notice kind="warn">Some production data could not be loaded: {(productError??materialError??entryError)?.message}.</Notice>}
     <div className="kpi-row section-gap"><Metric label="Production entries" value={list.length}/><Metric label="Accepted units loaded" value={formatNumber(list.reduce((s,e)=>s+Number(e.accepted_quantity??0),0))}/><Metric label="Rejected units loaded" value={formatNumber(list.reduce((s,e)=>s+Number(e.rejected_quantity??0),0))}/></div>
-    <div className="split section-gap"><div><Panel title="Production entry" description="Accepted output is calculated as produced quantity minus rejected quantity. All consumption and finished stock updates are atomic.">
+    <div className="operation-workspace section-gap"><div><Panel title="Production entry" description="Accepted output is calculated as produced quantity minus rejected quantity. All consumption and finished stock updates are atomic.">
       {choices.length?<form action={postProduction} className="form-stack"><Hidden name="idempotency_key" value={token}/><div className="form-grid">
         <Field label="Production date" name="production_date" type="date" defaultValue={today} required/><ChoiceField label="Product" name="product_id" choices={choices} required/>
         <Field label="Planned quantity" name="planned_quantity" type="number" min="0" step="0.000001" defaultValue={0}/><QuantityCalculator/>
@@ -39,7 +39,7 @@ export default async function ProductionPage({searchParams}:{searchParams:Promis
         <RawConsumptionEditor materials={ms.map(m=>({id:String(m.id),label:`${m.code} · ${m.name}`,unit:String(m.unit)}))}/>
       </div><button className="button primary" type="submit">Post production</button></form>:<Notice kind="warn">Create a finished product before recording production.</Notice>}
     </Panel></div><div>
-      <Panel title="Production history" description="Recent entries and their accepted/rejected calculation."><DataTable rows={list.map(e=>({...e,product_label:`${productMap.get(String(e.product_id))?.code??"?"} · ${productMap.get(String(e.product_id))?.name??"Unknown product"}`,raw_lines:(consumedByProduction.get(String(e.id))??[]).join(" · ")}))} columns={[
+      <Panel title="Production history" description="Recent entries and their accepted/rejected calculation."><DataTable searchPlaceholder="Search records…" rows={list.map(e=>({...e,product_label:`${productMap.get(String(e.product_id))?.code??"?"} · ${productMap.get(String(e.product_id))?.name??"Unknown product"}`,raw_lines:(consumedByProduction.get(String(e.id))??[]).join(" · ")}))} columns={[
         {key:"production_date",label:"Date"},{key:"entry_no",label:"Entry"},{key:"product_label",label:"Product"},{key:"order_ref",label:"Order"},
         {key:"quantity_produced",label:"Produced",render:r=>`${formatNumber(r.quantity_produced)} ${String(r.unit??"")}`},{key:"accepted_quantity",label:"Accepted",render:r=>formatNumber(r.accepted_quantity)},
         {key:"rejected_quantity",label:"Rejected",render:r=>formatNumber(r.rejected_quantity)},{key:"customer",label:"Customer"},{key:"raw_lines",label:"Raw consumption"},
@@ -50,3 +50,4 @@ export default async function ProductionPage({searchParams}:{searchParams:Promis
     </div></div>
   </>;
 }
+

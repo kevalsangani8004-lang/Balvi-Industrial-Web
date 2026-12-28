@@ -17,12 +17,13 @@ export async function signOut() {
 }
 
 async function finish(path: string, rpc: string, args: Record<string, unknown>) {
+  const section = rpc === "balvi_post_material_transaction" ? "#transactions" : rpc === "balvi_reverse_material_transaction" ? "#ledger" : "";
   const supabase = await createClient();
   const { error } = await supabase.rpc(rpc as never, args as never);
-  if (error) redirect(`${path}?error=${encodeURIComponent(error.message)}`);
+  if (error) redirect(`${path}?error=${encodeURIComponent(error.message)}${section}`);
   revalidatePath(path);
   revalidatePath("/erp");
-  redirect(`${path}?saved=1`);
+  redirect(`${path}?saved=1${section}`);
 }
 
 export async function saveMaterial(form: FormData) {
@@ -203,3 +204,4 @@ export async function deleteFinishedProduct(form:FormData){
   revalidatePath("/erp");
   redirect("/erp/finished-goods?saved=1");
 }
+
