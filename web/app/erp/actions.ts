@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { BALVI_COMPANY_ID } from "@/lib/company";
+import { nextRawMaterialBatchId } from "@/lib/domain";
 
 function text(form: FormData, key: string, fallback = "") { return String(form.get(key) ?? fallback).trim(); }
 function number(form: FormData, key: string, fallback = 0) { const n = Number(form.get(key) ?? fallback); return Number.isFinite(n) ? n : fallback; }
@@ -27,8 +28,21 @@ async function finish(path: string, rpc: string, args: Record<string, unknown>) 
 }
 
 export async function saveMaterial(form: FormData) {
+  const id = nullableId(form, "id");
+  let materialCode = text(form, "code");
+  if (!id) {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from("materials")
+      .select("code")
+      .eq("company_id", BALVI_COMPANY_ID);
+    materialCode = nextRawMaterialBatchId(
+      today(),
+      (data ?? []).map((row) => String(row.code ?? "")),
+    );
+  }
   return finish("/erp/materials", "balvi_save_material", {
-    p_company_id: BALVI_COMPANY_ID, p_id: nullableId(form,"id"), p_code: text(form,"code"), p_name: text(form,"name"),
+    p_company_id: BALVI_COMPANY_ID, p_id: id, p_code: materialCode, p_name: text(form,"name"),
     p_material_type: text(form,"material_type"), p_grade: text(form,"grade"), p_shape: text(form,"shape"), p_diameter: text(form,"diameter"),
     p_thickness: text(form,"thickness"), p_width: text(form,"width"), p_length: text(form,"length"), p_dimensions: text(form,"dimensions"),
     p_unit: text(form,"unit"), p_opening_quantity: number(form,"opening_quantity"), p_minimum_quantity: number(form,"minimum_quantity"),

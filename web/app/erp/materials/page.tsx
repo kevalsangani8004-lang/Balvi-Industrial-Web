@@ -12,7 +12,9 @@ function MaterialForm({ item }: { item?: Material }) {
   return <form action={saveMaterial} className="form-stack">
     {item?.id && <Hidden name="id" value={String(item.id)} />}
     <div className="form-grid">
-      <Field label="Material code" name="code" required defaultValue={item?.code} />
+      {item
+        ? <Field label="Material code" name="code" required readOnly defaultValue={item.code} />
+        : <Field label="Material code" name="code" readOnly defaultValue="Assigned on save (BIC-YYMMDD-001)" />}
       <Field label="Material name" name="name" required defaultValue={item?.name} />
       <Field label="Type / category" name="material_type" defaultValue={item?.material_type} />
       <Field label="Grade" name="grade" defaultValue={item?.grade} />
