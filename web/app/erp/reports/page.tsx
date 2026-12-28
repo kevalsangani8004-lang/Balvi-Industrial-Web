@@ -38,10 +38,11 @@ export default async function ReportsPage({searchParams}:{searchParams:Promise<{
       {key:"code",label:"Code"},{key:"name",label:"Instrument"},{key:"due_date",label:"Due date"},{key:"location",label:"Location"},{key:"owner",label:"Responsible"},{key:"cal_status",label:"Status"},
     ]} empty="No instrument due dates through this date."/></Panel></div>
     <Panel title="Raw material stock ledger" description={`Movement activity in the selected period (${ms.length} rows loaded).`} actions={<CsvDownload filename={`balvi-material-ledger-${from}-${to}.csv`} rows={ms}/> }><DataTable rows={ms} columns={[
-      {key:"transaction_date",label:"Date"},{key:"material_id",label:"Material"},{key:"movement",label:"Movement"},{key:"quantity",label:"Quantity",render:r=>formatNumber(r.quantity)},{key:"party",label:"Party"},{key:"reference",label:"Reference"},{key:"source",label:"Source"},
+      {key:"transaction_date",label:"Date"},{key:"batch_id",label:"Batch ID",render:r=>r.batch_id?<b>{String(r.batch_id)}</b>:"—"},{key:"material_id",label:"Material"},{key:"movement",label:"Movement"},{key:"quantity",label:"Quantity",render:r=>formatNumber(r.quantity)},{key:"party",label:"Party"},{key:"reference",label:"Reference"},{key:"source",label:"Source"},
     ]} empty="No material movements in this period."/></Panel>
     <Panel title="Finished stock activity" description={`${fs.length} finished stock movements in the selected period.`} actions={<CsvDownload filename={`balvi-finished-stock-${from}-${to}.csv`} rows={fs}/> }><DataTable rows={fs.map(t=>({...t,product_label:prodMap.get(String(t.product_id))?.code??t.product_id}))} columns={[
       {key:"tx_date",label:"Date"},{key:"tx_no",label:"Reference"},{key:"product_label",label:"Product"},{key:"tx_type",label:"Activity"},{key:"direction",label:"Direction"},{key:"quantity",label:"Quantity",render:r=>formatNumber(r.quantity)},{key:"party",label:"Party"},
     ]} empty="No finished stock activity in this period."/></Panel>
   </>;
 }
+

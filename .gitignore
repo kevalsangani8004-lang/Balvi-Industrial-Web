@@ -6,6 +6,7 @@ venv/
 
 # Local build dependencies, work files, and generated binaries
 .builddeps/
+.pnpm-store/
 work/
 outputs/build/
 outputs/dist/
@@ -23,7 +24,6 @@ outputs/outputs/
 *.backup
 backups/
 data/
-tsconfig.tsbuildinfo
 
 # Credentials and local configuration
 .env

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const sql=readFileSync(new URL("../supabase/migrations/20261211090000_web_erp_atomic_workflows.sql",import.meta.url),"utf8").toLowerCase();
+const batchSql=readFileSync(new URL("../supabase/migrations/20261228141500_raw_material_batch_id.sql",import.meta.url),"utf8").toLowerCase();
 
 test("transaction migration locks inventory rows",()=>{
   assert.match(sql,/from public\.materials where company_id=p_company_id and id=p_material_id and active for update/);
@@ -40,3 +41,13 @@ test("finished product deletion is guarded and RPC-only",()=>{
   assert.match(sql,/cannot be deleted because stock, bom, production or dispatch records depend on it/);
   assert.match(sql,/grant execute on function public\.balvi_delete_finished_product/);
 });
+
+test("raw material inward transactions auto-generate BIC-YYMMDD-001 batch IDs",()=>{
+  assert.match(batchSql,/add column if not exists batch_id text not null default ''/);
+  assert.match(batchSql,/create unique index if not exists material_transactions_company_batch_id_uidx/);
+  assert.match(batchSql,/if p_movement='inward' then/);
+  assert.match(batchSql,/v_prefix := 'bic-' \|\| to_char\(v_tx_date, 'yymmdd'\) \|\| '-'/);
+  assert.match(batchSql,/pg_advisory_xact_lock\(hashtext\(p_company_id::text \|\| ':' \|\| v_prefix\)\)/);
+  assert.match(batchSql,/lpad\(v_next::text, 3, '0'\)/);
+});
+

@@ -25,6 +25,7 @@ export default async function StockTransactionsPage({searchParams}:{searchParams
         <div className="form-grid">
           <ChoiceField label="Movement Type" name="movement" choices={[{value:"Inward",label:"Inward / Receipt"},{value:"Outward",label:"Outward / Issue"}]} required/>
           <Field label="Date" name="transaction_date" type="date" required defaultValue={new Date().toISOString().slice(0,10)} />
+          <Field label="Batch ID" name="batch_id" readOnly defaultValue="Auto-generated on Inward (BIC-YYMMDD-001)" />
           <ChoiceField label="Material" name="material_id" choices={choices} required/>
           <Field label="Quantity" name="quantity" type="number" min="0.000001" step="0.000001" required/>
           <Field label="Party / Supplier / Customer" name="party"/>
@@ -40,6 +41,7 @@ export default async function StockTransactionsPage({searchParams}:{searchParams
         rows={rows}
         columns={[
           {key:"transaction_date",label:"Date"},
+          {key:"batch_id",label:"Batch ID",render:r=>r.batch_id?<b>{String(r.batch_id)}</b>:"—"},
           {key:"movement",label:"Movement",render:r=><span className={`tag ${r.movement==="Outward"?"bad":"good"}`}>{String(r.movement)}</span>},
           {key:"material_id",label:"Material"},
           {key:"quantity",label:"Quantity",render:r=>formatNumber(r.quantity)},
@@ -53,3 +55,4 @@ export default async function StockTransactionsPage({searchParams}:{searchParams
     </Panel>
   </>;
 }
+

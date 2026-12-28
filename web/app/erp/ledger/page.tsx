@@ -37,6 +37,7 @@ export default async function StockLedgerPage({searchParams}:{searchParams:Promi
         rows={rows}
         columns={[
           {key:"transaction_date",label:"Date"},
+          {key:"batch_id",label:"Batch ID",render:r=>r.batch_id?<b>{String(r.batch_id)}</b>:"—"},
           {key:"material_id",label:"Material"},
           {key:"movement",label:"Movement"},
           {key:"quantity",label:"Quantity",render:r=>`${r.movement==="Inward"?"+":"−"}${formatNumber(r.quantity)}`},

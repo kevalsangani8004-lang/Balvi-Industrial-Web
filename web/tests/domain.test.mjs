@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { acceptedQuantity,addCalendarMonths,assertSufficientStock,finishedBalance,materialBalance } from "../lib/domain.ts";
+import { acceptedQuantity,addCalendarMonths,assertSufficientStock,finishedBalance,materialBalance,nextRawMaterialBatchId } from "../lib/domain.ts";
 
 test("production accepted quantity subtracts rejects",()=>{
   assert.equal(acceptedQuantity(120,5),115);
@@ -27,3 +27,10 @@ test("calibration calendar due dates clamp month ends",()=>{
   assert.equal(addCalendarMonths("2024-02-29",12),"2025-02-28");
   assert.equal(addCalendarMonths("2026-11-30",3),"2027-02-28");
 });
+
+test("raw material batch IDs follow BIC-YYMMDD-001 format and reset daily",()=>{
+  assert.equal(nextRawMaterialBatchId("2026-12-28",[]),"BIC-261228-001");
+  assert.equal(nextRawMaterialBatchId("2026-12-28",["BIC-261228-001","BIC-261228-002"]),"BIC-261228-003");
+  assert.equal(nextRawMaterialBatchId("2026-12-29",["BIC-261228-001","BIC-261228-002"]),"BIC-261229-001");
+});
+
