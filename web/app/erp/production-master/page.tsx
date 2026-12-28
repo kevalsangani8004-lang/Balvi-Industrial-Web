@@ -75,7 +75,48 @@ export default async function ProductionMasterPage({
   }));
 
   const token = crypto.randomUUID();
-  const totalPieces = list.reduce((sum, r) => sum + Number(r.pieces ?? 0), 0);
+  const totalDispatched = list
+    .filter((r) => String(r.entry_type ?? "Dispatched") === "Dispatched")
+    .reduce((sum, r) => sum + Number(r.pieces ?? 0), 0);
+  const totalReturned = list
+    .filter((r) => String(r.entry_type ?? "") === "Returned")
+    .reduce((sum, r) => sum + Number(r.pieces ?? 0), 0);
+  const totalPending = totalDispatched - totalReturned;
+
+  const balanceMap = new Map<
+    string,
+    {
+      batch_id: string;
+      material_name: string;
+      process_name: string;
+      process_location: string;
+      dispatched: number;
+      returned: number;
+    }
+  >();
+  for (const entry of list) {
+    const key = `${entry.material_id}|${entry.process_name}|${entry.process_location}`;
+    const mat = materialMap.get(String(entry.material_id));
+    const current = balanceMap.get(key) ?? {
+      batch_id: String(entry.batch_id ?? ""),
+      material_name: String(mat?.name ?? "—"),
+      process_name: String(entry.process_name ?? ""),
+      process_location: String(entry.process_location ?? ""),
+      dispatched: 0,
+      returned: 0,
+    };
+    const pcs = Number(entry.pieces ?? 0);
+    if (String(entry.entry_type ?? "Dispatched") === "Returned") {
+      current.returned += pcs;
+    } else {
+      current.dispatched += pcs;
+    }
+    balanceMap.set(key, current);
+  }
+  const balanceRows = [...balanceMap.values()].map((b) => ({
+    ...b,
+    pending: b.dispatched - b.returned,
+  }));
 
   return (
     <>
@@ -103,8 +144,9 @@ export default async function ProductionMasterPage({
       )}
 
       <div className="kpi-row section-gap">
-        <Metric label="Process entries" value={list.length} />
-        <Metric label="Total pieces processed" value={formatNumber(totalPieces)} />
+        <Metric label="Total Dispatched" value={formatNumber(totalDispatched)} />
+        <Metric label="Total Returned" value={formatNumber(totalReturned)} tone="good" />
+        <Metric label="Pending Balance" value={formatNumber(totalPending)} tone={totalPending > 0 ? "warn" : "good"} />
         <Metric label="Process locations" value={locationOptions.length} />
       </div>
 
@@ -120,6 +162,13 @@ export default async function ProductionMasterPage({
               <form action={postProductionMaster} className="form-stack">
                 <Hidden name="idempotency_key" value={token} />
                 <div className="form-grid">
+                  <Field
+                    label="Entry Type *"
+                    name="entry_type"
+                    options={["Dispatched", "Returned"]}
+                    defaultValue="Dispatched"
+                    required
+                  />
                   <ChoiceField
                     label="Material Batch ID *"
                     name="material_id"
@@ -171,12 +220,51 @@ export default async function ProductionMasterPage({
 
         <div>
           <Panel
+            title="Dispatched vs Returned Balance"
+            description="Pending pieces calculated as Dispatched minus Returned per Batch ID, Process, and Location."
+          >
+            <DataTable
+              searchPlaceholder="Search batch ID, process, location…"
+              filters={[
+                { key: "process_name", label: "All processes" },
+                { key: "process_location", label: "All locations" },
+              ]}
+              rows={balanceRows}
+              columns={[
+                { key: "batch_id", label: "Batch ID", render: (r) => <b>{String(r.batch_id)}</b> },
+                { key: "material_name", label: "Material" },
+                { key: "process_name", label: "Process" },
+                { key: "process_location", label: "Location" },
+                { key: "dispatched", label: "Dispatched", render: (r) => formatNumber(r.dispatched) },
+                { key: "returned", label: "Returned", render: (r) => formatNumber(r.returned) },
+                {
+                  key: "pending",
+                  label: "Pending",
+                  render: (r) => <b>{formatNumber(r.pending)}</b>,
+                },
+                {
+                  key: "status",
+                  label: "Status",
+                  render: (r) =>
+                    Number(r.pending) <= 0 ? (
+                      <span className="tag good">Completed</span>
+                    ) : (
+                      <span className="tag warn">Pending</span>
+                    ),
+                },
+              ]}
+              empty="No process balances yet."
+            />
+          </Panel>
+
+          <Panel
             title="Production Master History"
-            description="Latest process entries first."
+            description="Latest dispatch and return entries first."
           >
             <DataTable
               searchPlaceholder="Search batch ID, process, location, challan, bill…"
               filters={[
+                { key: "entry_type", label: "All types" },
                 { key: "process_name", label: "All processes" },
                 { key: "process_location", label: "All locations" },
               ]}
@@ -184,11 +272,21 @@ export default async function ProductionMasterPage({
                 const mat = materialMap.get(String(entry.material_id));
                 return {
                   ...entry,
+                  entry_type: String(entry.entry_type ?? "Dispatched"),
                   material_name: mat?.name ?? "—",
                 };
               })}
               columns={[
                 { key: "process_date", label: "Date" },
+                {
+                  key: "entry_type",
+                  label: "Type",
+                  render: (r) => (
+                    <span className={`tag ${r.entry_type === "Returned" ? "good" : "warn"}`}>
+                      {String(r.entry_type)}
+                    </span>
+                  ),
+                },
                 { key: "batch_id", label: "Batch ID", render: (r) => <b>{String(r.batch_id)}</b> },
                 { key: "material_name", label: "Material" },
                 { key: "process_name", label: "Process" },

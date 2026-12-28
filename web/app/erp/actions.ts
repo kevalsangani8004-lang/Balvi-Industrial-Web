@@ -268,6 +268,7 @@ export async function postProductionMaster(form: FormData) {
     p_material_id: text(form, "material_id"),
     p_process_name: text(form, "process_name"),
     p_process_location: text(form, "process_location"),
+    p_entry_type: text(form, "entry_type", "Dispatched"),
     p_pieces: number(form, "pieces"),
     p_process_date: text(form, "process_date", today()),
     p_challan_no: text(form, "challan_no"),

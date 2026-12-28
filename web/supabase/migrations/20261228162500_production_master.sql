@@ -18,6 +18,7 @@ create table if not exists public.production_master_entries (
   batch_id text not null,
   process_name text not null,
   process_location text not null,
+  entry_type text not null default 'Dispatched' check (entry_type in ('Dispatched', 'Returned')),
   pieces numeric(18,6) not null check (pieces > 0),
   process_date date not null,
   challan_no text not null default '',
@@ -29,6 +30,21 @@ create table if not exists public.production_master_entries (
   unique (company_id, idempotency_key),
   foreign key (company_id, material_id) references public.materials(company_id, id)
 );
+
+alter table public.production_master_entries
+  add column if not exists entry_type text not null default 'Dispatched';
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'production_master_entries_entry_type_check'
+  ) then
+    alter table public.production_master_entries
+      add constraint production_master_entries_entry_type_check
+      check (entry_type in ('Dispatched', 'Returned'));
+  end if;
+end $$;
 
 alter table public.production_master_locations enable row level security;
 alter table public.production_master_entries enable row level security;
@@ -81,12 +97,15 @@ begin
 end;
 $$;
 
+drop function if exists public.balvi_post_production_master(uuid, text, text, text, text, numeric, date, text, text, text);
+
 create or replace function public.balvi_post_production_master(
   p_company_id uuid,
   p_idempotency_key text,
   p_material_id text,
   p_process_name text,
   p_process_location text,
+  p_entry_type text,
   p_pieces numeric,
   p_process_date date,
   p_challan_no text,
@@ -98,6 +117,8 @@ declare
   v_user uuid;
   v_material public.materials%rowtype;
   v_id text;
+  v_entry_type text;
+  v_pending numeric;
 begin
   v_user := private.require_permission(p_company_id, 'production.create');
   if nullif(trim(coalesce(p_idempotency_key, '')), '') is null then
@@ -111,9 +132,13 @@ begin
   end if;
   select * into v_material
   from public.materials
-  where company_id = p_company_id and id = p_material_id and active;
+  where company_id = p_company_id and id = p_material_id and active for update;
   if not found then
     raise exception 'Active material batch not found';
+  end if;
+  v_entry_type := coalesce(nullif(trim(p_entry_type), ''), 'Dispatched');
+  if v_entry_type not in ('Dispatched', 'Returned') then
+    raise exception 'Entry type must be Dispatched or Returned';
   end if;
   if nullif(trim(coalesce(p_process_name, '')), '') is null then
     raise exception 'Select a process';
@@ -125,14 +150,27 @@ begin
     raise exception 'Pieces for process must be greater than zero';
   end if;
 
+  if v_entry_type = 'Returned' then
+    select coalesce(sum(case when entry_type = 'Dispatched' then pieces else -pieces end), 0)
+    into v_pending
+    from public.production_master_entries
+    where company_id = p_company_id
+      and material_id = p_material_id
+      and process_name = trim(p_process_name)
+      and process_location = trim(p_process_location);
+    if p_pieces > v_pending then
+      raise exception 'Return pieces (%) exceed pending dispatched balance (%) for % at %', p_pieces, v_pending, trim(p_process_name), trim(p_process_location);
+    end if;
+  end if;
+
   insert into public.production_master_entries(
     company_id, idempotency_key, material_id, batch_id,
-    process_name, process_location, pieces, process_date,
+    process_name, process_location, entry_type, pieces, process_date,
     challan_no, bill_no, remarks, created_by
   )
   values(
     p_company_id, p_idempotency_key, p_material_id, v_material.code,
-    trim(p_process_name), trim(p_process_location), p_pieces, coalesce(p_process_date, current_date),
+    trim(p_process_name), trim(p_process_location), v_entry_type, p_pieces, coalesce(p_process_date, current_date),
     coalesce(trim(p_challan_no), ''), coalesce(trim(p_bill_no), ''), coalesce(trim(p_remarks), ''), v_user
   )
   returning id into v_id;
@@ -141,10 +179,10 @@ end;
 $$;
 
 revoke all on function public.balvi_save_production_location(uuid, text) from public, anon;
-revoke all on function public.balvi_post_production_master(uuid, text, text, text, text, numeric, date, text, text, text) from public, anon;
+revoke all on function public.balvi_post_production_master(uuid, text, text, text, text, text, numeric, date, text, text, text) from public, anon;
 
 grant execute on function public.balvi_save_production_location(uuid, text) to authenticated;
-grant execute on function public.balvi_post_production_master(uuid, text, text, text, text, numeric, date, text, text, text) to authenticated;
+grant execute on function public.balvi_post_production_master(uuid, text, text, text, text, text, numeric, date, text, text, text) to authenticated;
 
 notify pgrst, 'reload schema';
 
