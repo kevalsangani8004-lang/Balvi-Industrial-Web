@@ -79,8 +79,23 @@ export async function postMaterialMovement(form: FormData) {
 }
 
 export async function saveInstrument(form: FormData) {
+  const id = nullableId(form, "id");
+  let instrumentCode = text(form, "code");
+  if (!id) {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from("instruments")
+      .select("code")
+      .eq("company_id", BALVI_COMPANY_ID);
+    let nextCode = 1;
+    for (const row of data ?? []) {
+      const match = /^BIC-MI-(\d+)$/i.exec(String(row.code ?? ""));
+      if (match) nextCode = Math.max(nextCode, Number(match[1]) + 1);
+    }
+    instrumentCode = `BIC-MI-${String(nextCode).padStart(4, "0")}`;
+  }
   return finish("/erp/calibration", "balvi_save_instrument", {
-    p_company_id: BALVI_COMPANY_ID, p_id: nullableId(form,"id"), p_code: text(form,"code"), p_name: text(form,"name"),
+    p_company_id: BALVI_COMPANY_ID, p_id: id, p_code: instrumentCode, p_name: text(form,"name"),
     p_instrument_type: text(form,"instrument_type"), p_make: text(form,"make"), p_serial_number: text(form,"serial_number"),
     p_measurement_range: text(form,"measurement_range"), p_resolution: text(form,"resolution"), p_location: text(form,"location"),
     p_owner: text(form,"owner"), p_interval_months: number(form,"interval_months",12), p_agency: text(form,"agency"),

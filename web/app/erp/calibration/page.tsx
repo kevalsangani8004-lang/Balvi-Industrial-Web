@@ -7,27 +7,46 @@ import { PrintButton } from "@/components/print-export";
 
 type Row = Record<string,string|number|boolean|null|undefined>;
 const today = new Date().toISOString().slice(0,10);
+const INSTRUMENT_TYPES = [
+  "Vernier Caliper",
+  "Micrometer",
+  "Dial Indicator",
+  "Bore Gauge",
+  "Height Gauge",
+  "Depth Gauge",
+  "Dial Bore Gauge",
+  "Torque Wrench",
+  "Pressure Gauge",
+  "Weighing Scale",
+  "Thread Plug / Ring Gauge",
+  "Slip Gauge / Gauge Block",
+  "Thermometer",
+  "Multimeter",
+  "Other",
+];
 
 function InstrumentForm({ item }: { item?: Row }) {
   return <form action={saveInstrument} className="form-stack">
     {item?.id && <Hidden name="id" value={String(item.id)} />}
     <div className="form-grid">
-      <Field label="Instrument code" name="code" required defaultValue={item?.code} />
-      <Field label="Instrument name" name="name" required defaultValue={item?.name} />
-      <Field label="Type" name="instrument_type" defaultValue={item?.instrument_type} />
-      <Field label="Make / manufacturer" name="make" defaultValue={item?.make} />
-      <Field label="Serial number" name="serial_number" defaultValue={item?.serial_number} />
-      <Field label="Measurement range" name="measurement_range" defaultValue={item?.measurement_range} />
-      <Field label="Resolution" name="resolution" defaultValue={item?.resolution} />
-      <Field label="Calibration interval (months)" name="interval_months" type="number" min="1" max="120" required defaultValue={item?.interval_months ?? 12} />
-      <Field label="Location" name="location" defaultValue={item?.location} />
-      <Field label="Responsible person / owner" name="owner" defaultValue={item?.owner} />
-      <Field label="Calibration agency" name="agency" defaultValue={item?.agency} />
-      <Field label="Certificate reference" name="certificate" defaultValue={item?.certificate} />
-      <Field label="Condition" name="condition" defaultValue={item?.condition} />
-      <Field label="Remarks / acceptance criteria" name="remarks" type="textarea" className="full-span" defaultValue={item?.remarks} />
+      {item
+        ? <Field label="Instrument ID *" name="code" required readOnly defaultValue={item.code} />
+        : <Field label="Instrument ID *" name="code" readOnly defaultValue="Auto-generated ID (BIC-MI-0001)" />}
+      <Field label="Instrument Name *" name="name" required defaultValue={item?.name} placeholder="Outside Micrometer 0–25 mm" />
+      <ChoiceField label="Instrument Type *" name="instrument_type" required defaultValue={item?.instrument_type ? String(item.instrument_type) : ""} choices={[{ value: "", label: "Select type…" }, ...INSTRUMENT_TYPES.map((t) => ({ value: t, label: t }))]} />
+      <Field label="Make / Manufacturer" name="make" defaultValue={item?.make} placeholder="Brand / maker" />
+      <Field label="Serial Number" name="serial_number" defaultValue={item?.serial_number} placeholder="Manufacturer serial no." />
+      <Field label="Range / Capacity" name="measurement_range" defaultValue={item?.measurement_range} placeholder="e.g. 0–25 mm" />
+      <Field label="Resolution / Least Count" name="resolution" defaultValue={item?.resolution} placeholder="e.g. 0.01 mm" />
+      <Field label="Department / Location" name="location" defaultValue={item?.location} placeholder="QC lab / VMC-01" />
+      <Field label="Responsible Person" name="owner" defaultValue={item?.owner} placeholder="Instrument custodian" />
+      <Field label="Calibration Interval (months)" name="interval_months" type="number" min="1" max="120" required defaultValue={item?.interval_months ?? 12} />
+      <Field label="Calibration Agency / Lab" name="agency" defaultValue={item?.agency} placeholder="Calibration provider" />
+      <Field label="Certificate Number" name="certificate" defaultValue={item?.certificate} placeholder="Certificate reference" />
+      <Field label="Instrument Status" name="condition" options={["In Use","Out of Service","Under Repair","Scrapped"]} defaultValue={item?.condition ?? "In Use"} />
+      <Field label="Remarks / Acceptance Criteria" name="remarks" type="textarea" className="full-span" defaultValue={item?.remarks} placeholder="Accuracy, tolerance, special handling, certificate file location, etc." />
     </div>
-    <div className="form-actions"><button className="button" type="reset">Clear Form</button><button className="button primary" type="submit">Save Instrument</button></div>
+    <div className="form-actions"><button className="button" type="reset">Clear</button><button className="button primary" type="submit">Save Instrument</button></div>
   </form>;
 }
 
