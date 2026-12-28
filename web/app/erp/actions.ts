@@ -254,3 +254,25 @@ export async function deleteFinishedProduct(form:FormData){
   redirect("/erp/finished-goods?saved=1");
 }
 
+export async function saveProductionLocation(form: FormData) {
+  return finish("/erp/production-master", "balvi_save_production_location", {
+    p_company_id: BALVI_COMPANY_ID,
+    p_name: text(form, "name"),
+  });
+}
+
+export async function postProductionMaster(form: FormData) {
+  return finish("/erp/production-master", "balvi_post_production_master", {
+    p_company_id: BALVI_COMPANY_ID,
+    p_idempotency_key: text(form, "idempotency_key"),
+    p_material_id: text(form, "material_id"),
+    p_process_name: text(form, "process_name"),
+    p_process_location: text(form, "process_location"),
+    p_pieces: number(form, "pieces"),
+    p_process_date: text(form, "process_date", today()),
+    p_challan_no: text(form, "challan_no"),
+    p_bill_no: text(form, "bill_no"),
+    p_remarks: text(form, "remarks"),
+  });
+}
+

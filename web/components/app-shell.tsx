@@ -11,6 +11,7 @@ import { RealtimeSync } from "@/components/realtime-sync";
 const navigation = [
   { href: "/erp", label: "Dashboard", icon: "▦", tone: "blue" },
   { href: "/erp/materials", label: "Material Management", icon: "▤", tone: "purple" },
+  { href: "/erp/production-master", label: "Production Master", icon: "⚙", tone: "amber" },
   { href: "/erp/finished-goods", label: "Finished Products", icon: "▣", tone: "green" },
   { href: "/erp/warehouse", label: "Warehouse", icon: "▥", tone: "teal" },
   { href: "/erp/calibration", label: "Calibration & Instruments", icon: "◷", tone: "amber" },
