@@ -13,24 +13,31 @@ function MaterialForm({ item }: { item?: Material }) {
     {item?.id && <Hidden name="id" value={String(item.id)} />}
     <div className="form-grid">
       {item
-        ? <Field label="Material code" name="code" required readOnly defaultValue={item.code} />
-        : <Field label="Material code" name="code" readOnly defaultValue="Assigned on save (BIC-YYMMDD-001)" />}
-      <Field label="Material name" name="name" required defaultValue={item?.name} />
-      <Field label="Type / category" name="material_type" defaultValue={item?.material_type} />
-      <Field label="Grade" name="grade" defaultValue={item?.grade} />
-      <Field label="Shape" name="shape" defaultValue={item?.shape} />
-      <Field label="Dimensions / specification" name="dimensions" defaultValue={item?.dimensions} />
-      <Field label="Diameter" name="diameter" defaultValue={item?.diameter} />
-      <Field label="Thickness" name="thickness" defaultValue={item?.thickness} />
-      <Field label="Width" name="width" defaultValue={item?.width} />
-      <Field label="Length" name="length" defaultValue={item?.length} />
-      <Field label="Unit" name="unit" required defaultValue={item?.unit} placeholder="kg, pcs, m…" />
-      <Field label="Opening stock" name="opening_quantity" type="number" step="0.000001" min="0" defaultValue={item?.opening_quantity ?? 0} />
+        ? <Field label="Batch ID" name="code" required readOnly defaultValue={item.code} />
+        : <Field label="Batch ID" name="code" readOnly defaultValue="Assigned on save (BIC-YYMMDD-001)" />}
+      <Field label="Date of Receipt" name="date_of_receipt" type="date" defaultValue={item?.date_of_receipt ?? today} />
+      <Field label="Party Name" name="party_name" defaultValue={item?.party_name} />
+      <Field label="Party Bill No." name="party_bill_no" defaultValue={item?.party_bill_no} />
+      <Field label="Party Bill Date" name="party_bill_date" type="date" defaultValue={item?.party_bill_date} />
+      <Field label="Vehicle No." name="vehicle_no" defaultValue={item?.vehicle_no} />
+      <Field label="Item Name / Description" name="name" required defaultValue={item?.name} />
+      <Field label="Quantity — Weight (kg & MT)" name="weight_qty" type="number" step="0.000001" min="0" defaultValue={item?.weight_qty ?? 0} />
+      <Field label="Quantity — Pcs" name="pcs_qty" type="number" step="0.000001" min="0" defaultValue={item?.pcs_qty ?? 0} />
+      <Field label="UOM" name="unit" required defaultValue={item?.unit ?? "kg"} placeholder="kg, MT, pcs, m…" />
+      <Field label="Batch No. of Party" name="party_batch_no" defaultValue={item?.party_batch_no} />
+      <Field label="Heat No." name="heat_no" defaultValue={item?.heat_no} />
+      <Field label="Our PO No." name="po_no" defaultValue={item?.po_no} />
+      <Field label="PO Date" name="po_date" type="date" defaultValue={item?.po_date} />
+      <Field label="Item to be Produced" name="item_to_be_produced" defaultValue={item?.item_to_be_produced} />
+      <Field label="Expected Quantity to be Produced" name="expected_qty_to_produce" type="number" step="0.000001" min="0" defaultValue={item?.expected_qty_to_produce ?? 0} />
+      <Field label="Where Production Will Be Done" name="production_location" defaultValue={item?.production_location} />
+      <Field label="Remark" name="notes" defaultValue={item?.notes} />
       <Field label="Minimum stock" name="minimum_quantity" type="number" step="0.000001" min="0" defaultValue={item?.minimum_quantity ?? 0} />
       <Field label="Ownership" name="ownership" options={["Company","Customer"]} defaultValue={item?.ownership ?? "Company"} />
       <Field label="Owner / customer" name="owner_party" defaultValue={item?.owner_party} />
       <Field label="Storage location" name="location" defaultValue={item?.location} />
-      <Field label="Notes" name="notes" defaultValue={item?.notes} />
+      <Field label="Type / category" name="material_type" defaultValue={item?.material_type} />
+      <Field label="Grade" name="grade" defaultValue={item?.grade} />
     </div>
     <div className="form-actions"><button className="button" type="reset">Clear Form</button><button className="button primary" type="submit">{item ? "Save material changes" : "Add material"}</button></div>
   </form>;
@@ -64,12 +71,13 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
           <FormDialog id="new-material" title="Add Material" trigger="＋ Add Material"><Panel title="Material master" description="Register an item with its dimensions, grade, unit, ownership, and opening balance."><MaterialForm /></Panel></FormDialog>
         </div>
         <Panel title="Current stock" description="Balances include opening stock and the loaded movement history.">
-          <DataTable searchPlaceholder="Search code, material, grade, size…" filters={[{key:"material_type",label:"All material types"},{key:"ownership",label:"All ownership"}]} rows={rows} columns={[
-            {key:"code",label:"Code"},{key:"name",label:"Material"},{key:"grade",label:"Grade"},{key:"material_type",label:"Type"},{key:"ownership",label:"Ownership"},
+          <DataTable searchPlaceholder="Search batch ID, party, bill no., item, heat no., PO…" filters={[{key:"material_type",label:"All material types"},{key:"ownership",label:"All ownership"}]} rows={rows} columns={[
+            {key:"code",label:"Batch ID"},{key:"date_of_receipt",label:"Receipt Date"},{key:"party_name",label:"Party Name"},{key:"party_bill_no",label:"Bill No."},{key:"vehicle_no",label:"Vehicle No."},{key:"name",label:"Item Name"},
+            {key:"weight_qty",label:"Weight",render:(r)=>formatNumber(r.weight_qty)},{key:"pcs_qty",label:"Pcs",render:(r)=>formatNumber(r.pcs_qty)},{key:"unit",label:"UOM"},
+            {key:"party_batch_no",label:"Party Batch"},{key:"heat_no",label:"Heat No."},{key:"po_no",label:"PO No."},{key:"item_to_be_produced",label:"Item to Produce"},{key:"expected_qty_to_produce",label:"Expected Qty",render:(r)=>formatNumber(r.expected_qty_to_produce)},{key:"production_location",label:"Production At"},
             {key:"balance",label:"Available",render:(r)=><b>{formatNumber(r.balance)} {String(r.unit ?? "")}</b>},
             {key:"status",label:"Status",render:(r)=>stockBadge(Number(r.balance),Number(r.minimum_quantity))},
             {key:"active",label:"Master",render:r=>r.active?<span className="tag good">Active</span>:<span className="tag warn">Inactive</span>},
-            {key:"location",label:"Location"},
           ]} empty="No materials found. Add the first material using the form." />
         </Panel>
         <Panel title="Edit material details" description="Expand an item to revise its master data.">
@@ -95,12 +103,13 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
       {id:"ledger",label:"Stock Ledger",content:<>
         <div className="kpi-row"><Metric label="Active materials" value={rows.filter(m=>m.active===true).length} /><Metric label="Low stock" value={rows.filter(m=>m.active===true&&Number(m.balance)<=Number(m.minimum_quantity)).length} tone="warn" /><Metric label="Stock movements loaded" value={txs.length} /></div>
         <Panel title="Current stock" description="Balances include opening stock and the loaded movement history.">
-          <DataTable searchPlaceholder="Search code, material, grade, size…" filters={[{key:"material_type",label:"All material types"},{key:"ownership",label:"All ownership"}]} rows={rows} columns={[
-            {key:"code",label:"Code"},{key:"name",label:"Material"},{key:"grade",label:"Grade"},{key:"material_type",label:"Type"},{key:"ownership",label:"Ownership"},
+          <DataTable searchPlaceholder="Search batch ID, party, bill no., item, heat no., PO…" filters={[{key:"material_type",label:"All material types"},{key:"ownership",label:"All ownership"}]} rows={rows} columns={[
+            {key:"code",label:"Batch ID"},{key:"date_of_receipt",label:"Receipt Date"},{key:"party_name",label:"Party Name"},{key:"party_bill_no",label:"Bill No."},{key:"vehicle_no",label:"Vehicle No."},{key:"name",label:"Item Name"},
+            {key:"weight_qty",label:"Weight",render:(r)=>formatNumber(r.weight_qty)},{key:"pcs_qty",label:"Pcs",render:(r)=>formatNumber(r.pcs_qty)},{key:"unit",label:"UOM"},
+            {key:"party_batch_no",label:"Party Batch"},{key:"heat_no",label:"Heat No."},{key:"po_no",label:"PO No."},{key:"item_to_be_produced",label:"Item to Produce"},{key:"expected_qty_to_produce",label:"Expected Qty",render:(r)=>formatNumber(r.expected_qty_to_produce)},{key:"production_location",label:"Production At"},
             {key:"balance",label:"Available",render:(r)=><b>{formatNumber(r.balance)} {String(r.unit ?? "")}</b>},
             {key:"status",label:"Status",render:(r)=>stockBadge(Number(r.balance),Number(r.minimum_quantity))},
             {key:"active",label:"Master",render:r=>r.active?<span className="tag good">Active</span>:<span className="tag warn">Inactive</span>},
-            {key:"location",label:"Location"},
           ]} empty="No materials found. Add the first material using the form." />
         </Panel>
         <Panel title="Recent stock ledger" description="Latest 100 movements. Reversals create a linked movement and keep the original for audit."><DataTable searchPlaceholder="Search batch ID, movement, party, reference…" filters={[{key:"movement",label:"All movements"}]} rows={txs.slice(0,100)} columns={[

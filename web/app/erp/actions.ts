@@ -41,12 +41,31 @@ export async function saveMaterial(form: FormData) {
       (data ?? []).map((row) => String(row.code ?? "")),
     );
   }
+  const weightQty = number(form, "weight_qty");
+  const pcsQty = number(form, "pcs_qty");
+  const openingQty = form.has("opening_quantity")
+    ? number(form, "opening_quantity")
+    : (weightQty > 0 ? weightQty : pcsQty);
   return finish("/erp/materials", "balvi_save_material", {
     p_company_id: BALVI_COMPANY_ID, p_id: id, p_code: materialCode, p_name: text(form,"name"),
     p_material_type: text(form,"material_type"), p_grade: text(form,"grade"), p_shape: text(form,"shape"), p_diameter: text(form,"diameter"),
     p_thickness: text(form,"thickness"), p_width: text(form,"width"), p_length: text(form,"length"), p_dimensions: text(form,"dimensions"),
-    p_unit: text(form,"unit"), p_opening_quantity: number(form,"opening_quantity"), p_minimum_quantity: number(form,"minimum_quantity"),
+    p_unit: text(form,"unit"), p_opening_quantity: openingQty, p_minimum_quantity: number(form,"minimum_quantity"),
     p_ownership: text(form,"ownership","Company"), p_owner_party: text(form,"owner_party"), p_location: text(form,"location"), p_notes: text(form,"notes"),
+    p_date_of_receipt: text(form,"date_of_receipt") || null,
+    p_party_name: text(form,"party_name"),
+    p_party_bill_no: text(form,"party_bill_no"),
+    p_party_bill_date: text(form,"party_bill_date") || null,
+    p_vehicle_no: text(form,"vehicle_no"),
+    p_weight_qty: weightQty,
+    p_pcs_qty: pcsQty,
+    p_party_batch_no: text(form,"party_batch_no"),
+    p_heat_no: text(form,"heat_no"),
+    p_po_no: text(form,"po_no"),
+    p_po_date: text(form,"po_date") || null,
+    p_item_to_be_produced: text(form,"item_to_be_produced"),
+    p_expected_qty_to_produce: number(form,"expected_qty_to_produce"),
+    p_production_location: text(form,"production_location"),
   });
 }
 
