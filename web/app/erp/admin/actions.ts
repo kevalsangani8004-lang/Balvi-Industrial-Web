@@ -19,13 +19,14 @@ async function authorize(permission:string){
 }
 
 export async function createCompanyUser(form:FormData){
-  await authorize("users.manage");
+  const {supabase}=await authorize("users.manage");
   const email=value(form,"email").toLowerCase();const displayName=value(form,"display_name");const password=String(form.get("password")??"");const roleId=value(form,"role_id");
   if(!email||!displayName||password.length<12||!roleId)redirect("/erp/admin?error=Enter+all+fields+and+a+temporary+password+of+at+least+12+characters");
   try{
     const admin=createAdminClient();
-    const {data:role,error:roleError}=await admin.from("company_roles").select("id,role_key").eq("company_id",BALVI_COMPANY_ID).eq("id",roleId).single();
-    if(roleError||!role)throw new Error("Selected role was not found.");
+    const {data:role,error:roleError}=await supabase.from("company_roles").select("id,role_key").eq("company_id",BALVI_COMPANY_ID).eq("id",roleId).maybeSingle();
+    if(roleError)throw new Error(roleError.message);
+    if(!role)throw new Error("Selected role was not found.");
     const {data,error}=await admin.auth.admin.createUser({email,password,email_confirm:true,user_metadata:{display_name:displayName}});
     if(error||!data.user)throw new Error(error?.message??"Could not create account.");
     const {error:membershipError}=await admin.from("company_memberships").insert({company_id:BALVI_COMPANY_ID,user_id:data.user.id,role_id:roleId,display_name:displayName,email,status:"active"});
@@ -56,3 +57,4 @@ export async function updateRolePermission(form:FormData){
   if(error)redirect(`/erp/admin?error=${encodeURIComponent(error.message)}`);
   revalidatePath("/erp/admin");redirect("/erp/admin?saved=permission-updated");
 }
+
