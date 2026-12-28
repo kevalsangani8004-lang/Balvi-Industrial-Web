@@ -3,6 +3,7 @@ import { FormDialog, WorkspaceTabs } from "@/components/workspace";
 import { createClient } from "@/lib/supabase/server";
 import { BALVI_COMPANY_ID } from "@/lib/company";
 import { ChoiceField, DataTable, ErrorNotice, Field, Hidden, Metric, Notice, PageHeader, Panel, formatNumber, stockBadge } from "@/components/ui";
+import { ExportButtons } from "@/components/report-exporter";
 import { postMaterialMovement, reverseMaterialTransaction, saveMaterial, setMasterActive } from "@/app/erp/actions";
 
 type Material = Record<string,string|number|boolean|null|undefined>;
@@ -62,7 +63,7 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
   const choices = list.filter(m=>m.active===true).map((m) => ({ value:String(m.id), label:`${m.code} · ${m.name} (${formatNumber(balances.get(String(m.id)))} ${m.unit})` }));
   const token = crypto.randomUUID();
   return <>
-    <PageHeader title="Material Management" description="Materials, stock movements, ledger and reports" />
+    <PageHeader title="Material Management" description="Materials, stock movements, ledger and reports" actions={<ExportButtons filename={`BIC_Materials_Master_${today}.csv`} title="Materials Master Report" subtitle={`Total materials: ${rows.length}`} rows={rows as unknown as Record<string, unknown>[]} />} />
     {params.error && <ErrorNotice error={params.error} />}
     {params.saved && <Notice>Saved successfully.</Notice>}
     {(materialError || txError) && <Notice kind="warn">Some data could not be loaded: {(materialError ?? txError)?.message}. Check your connection and access permissions.</Notice>}
@@ -113,7 +114,7 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
             {key:"active",label:"Master",render:r=>r.active?<span className="tag good">Active</span>:<span className="tag warn">Inactive</span>},
           ]} empty="No materials found. Add the first material using the form." />
         </Panel>
-        <Panel title="Recent stock ledger" description="Latest 100 movements. Reversals create a linked movement and keep the original for audit."><DataTable searchPlaceholder="Search batch ID, movement, party, reference…" filters={[{key:"movement",label:"All movements"}]} rows={txs.slice(0,100)} columns={[
+        <Panel title="Recent stock ledger" description="Latest 100 movements. Reversals create a linked movement and keep the original for audit." actions={<ExportButtons filename={`BIC_Material_Ledger_${today}.csv`} title="Raw Material Stock Ledger" subtitle={`Movements loaded: ${txs.length}`} rows={txs as unknown as Record<string, unknown>[]} />}><DataTable searchPlaceholder="Search batch ID, movement, party, reference…" filters={[{key:"movement",label:"All movements"}]} rows={txs.slice(0,100)} columns={[
           {key:"transaction_date",label:"Date"},{key:"batch_id",label:"Batch ID",render:(r)=>r.batch_id?<b>{String(r.batch_id)}</b>:"—"},{key:"material_id",label:"Material ID"},{key:"movement",label:"Movement"},
           {key:"quantity",label:"Quantity",render:(r)=>formatNumber(r.quantity)},{key:"party",label:"Party"},{key:"reference",label:"Reference"},
           ...(canReverse?[{key:"reverse",label:"Correction",render:(r:Record<string,unknown>)=>r.reverses_transaction_id?<span className="tag">Reversal</span>:<form action={reverseMaterialTransaction} className="button-row"><Hidden name="transaction_id" value={String(r.id)}/><Hidden name="idempotency_key" value={crypto.randomUUID()}/><input name="reason" aria-label="Reason for reversal" placeholder="Reason" required style={{width:100,padding:6,fontSize:10}}/><button className="button small" type="submit">Reverse</button></form>}] as const:[]),

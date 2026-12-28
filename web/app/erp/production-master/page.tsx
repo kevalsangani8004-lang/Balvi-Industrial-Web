@@ -3,8 +3,7 @@ import { BALVI_COMPANY_ID } from "@/lib/company";
 import { ChoiceField, DataTable, ErrorNotice, Field, Hidden, Metric, Notice, PageHeader, Panel, formatNumber } from "@/components/ui";
 import { postProductionMaster, saveProductionLocation } from "@/app/erp/actions";
 import { ProductionLocationField } from "@/components/production-master-location";
-import { CsvDownload } from "@/components/csv-download";
-import { PrintButton } from "@/components/print-export";
+import { ExportButtons } from "@/components/report-exporter";
 
 type Row = Record<string, string | number | boolean | null | undefined>;
 const today = new Date().toISOString().slice(0, 10);
@@ -125,13 +124,12 @@ export default async function ProductionMasterPage({
         title="Production Master"
         description="Select a raw material batch ID, assign the process and location, and record pieces, challan, and bill details."
         actions={
-          <>
-            <CsvDownload
-              filename="BIC_Production_Master.csv"
-              rows={list as unknown as Record<string, unknown>[]}
-            />
-            <PrintButton />
-          </>
+          <ExportButtons
+            filename={`BIC_Production_Master_${today}.csv`}
+            title="Production Master Report"
+            subtitle={`Dispatched: ${formatNumber(totalDispatched)} · Returned: ${formatNumber(totalReturned)} · Pending: ${formatNumber(totalPending)}`}
+            rows={list as unknown as Record<string, unknown>[]}
+          />
         }
       />
       {params.error && <ErrorNotice error={params.error} />}
