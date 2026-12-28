@@ -21,7 +21,8 @@ function MaterialForm({ item }: { item?: Material }) {
       <Field label="Party Bill Date" name="party_bill_date" type="date" defaultValue={item?.party_bill_date} />
       <Field label="Vehicle No." name="vehicle_no" defaultValue={item?.vehicle_no} />
       <Field label="Item Name / Description" name="name" required defaultValue={item?.name} />
-      <Field label="Quantity — Weight (kg & MT)" name="weight_qty" type="number" step="0.000001" min="0" defaultValue={item?.weight_qty ?? 0} />
+      <Field label="Quantity — Weight" name="weight_qty" type="number" step="0.000001" min="0" defaultValue={item?.weight_qty ?? 0} />
+      <Field label="Weight Unit" name="weight_unit" options={["kg","MT"]} defaultValue={item?.weight_unit ?? "kg"} />
       <Field label="Quantity — Pcs" name="pcs_qty" type="number" step="0.000001" min="0" defaultValue={item?.pcs_qty ?? 0} />
       <Field label="UOM" name="unit" required defaultValue={item?.unit ?? "kg"} placeholder="kg, MT, pcs, m…" />
       <Field label="Batch No. of Party" name="party_batch_no" defaultValue={item?.party_batch_no} />
@@ -73,7 +74,7 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
         <Panel title="Current stock" description="Balances include opening stock and the loaded movement history.">
           <DataTable searchPlaceholder="Search batch ID, party, bill no., item, heat no., PO…" filters={[{key:"material_type",label:"All material types"},{key:"ownership",label:"All ownership"}]} rows={rows} columns={[
             {key:"code",label:"Batch ID"},{key:"date_of_receipt",label:"Receipt Date"},{key:"party_name",label:"Party Name"},{key:"party_bill_no",label:"Bill No."},{key:"vehicle_no",label:"Vehicle No."},{key:"name",label:"Item Name"},
-            {key:"weight_qty",label:"Weight",render:(r)=>formatNumber(r.weight_qty)},{key:"pcs_qty",label:"Pcs",render:(r)=>formatNumber(r.pcs_qty)},{key:"unit",label:"UOM"},
+            {key:"weight_qty",label:"Weight",render:(r)=>`${formatNumber(r.weight_qty)} ${String(r.weight_unit || "kg")}`},{key:"pcs_qty",label:"Pcs",render:(r)=>formatNumber(r.pcs_qty)},{key:"unit",label:"UOM"},
             {key:"party_batch_no",label:"Party Batch"},{key:"heat_no",label:"Heat No."},{key:"po_no",label:"PO No."},{key:"item_to_be_produced",label:"Item to Produce"},{key:"expected_qty_to_produce",label:"Expected Qty",render:(r)=>formatNumber(r.expected_qty_to_produce)},{key:"production_location",label:"Production At"},
             {key:"balance",label:"Available",render:(r)=><b>{formatNumber(r.balance)} {String(r.unit ?? "")}</b>},
             {key:"status",label:"Status",render:(r)=>stockBadge(Number(r.balance),Number(r.minimum_quantity))},
@@ -105,7 +106,7 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
         <Panel title="Current stock" description="Balances include opening stock and the loaded movement history.">
           <DataTable searchPlaceholder="Search batch ID, party, bill no., item, heat no., PO…" filters={[{key:"material_type",label:"All material types"},{key:"ownership",label:"All ownership"}]} rows={rows} columns={[
             {key:"code",label:"Batch ID"},{key:"date_of_receipt",label:"Receipt Date"},{key:"party_name",label:"Party Name"},{key:"party_bill_no",label:"Bill No."},{key:"vehicle_no",label:"Vehicle No."},{key:"name",label:"Item Name"},
-            {key:"weight_qty",label:"Weight",render:(r)=>formatNumber(r.weight_qty)},{key:"pcs_qty",label:"Pcs",render:(r)=>formatNumber(r.pcs_qty)},{key:"unit",label:"UOM"},
+            {key:"weight_qty",label:"Weight",render:(r)=>`${formatNumber(r.weight_qty)} ${String(r.weight_unit || "kg")}`},{key:"pcs_qty",label:"Pcs",render:(r)=>formatNumber(r.pcs_qty)},{key:"unit",label:"UOM"},
             {key:"party_batch_no",label:"Party Batch"},{key:"heat_no",label:"Heat No."},{key:"po_no",label:"PO No."},{key:"item_to_be_produced",label:"Item to Produce"},{key:"expected_qty_to_produce",label:"Expected Qty",render:(r)=>formatNumber(r.expected_qty_to_produce)},{key:"production_location",label:"Production At"},
             {key:"balance",label:"Available",render:(r)=><b>{formatNumber(r.balance)} {String(r.unit ?? "")}</b>},
             {key:"status",label:"Status",render:(r)=>stockBadge(Number(r.balance),Number(r.minimum_quantity))},

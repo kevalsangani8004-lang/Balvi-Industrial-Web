@@ -58,6 +58,7 @@ export async function saveMaterial(form: FormData) {
     p_party_bill_date: text(form,"party_bill_date") || null,
     p_vehicle_no: text(form,"vehicle_no"),
     p_weight_qty: weightQty,
+    p_weight_unit: text(form,"weight_unit","kg"),
     p_pcs_qty: pcsQty,
     p_party_batch_no: text(form,"party_batch_no"),
     p_heat_no: text(form,"heat_no"),
