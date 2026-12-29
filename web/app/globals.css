@@ -818,6 +818,58 @@ details[open] > summary { margin-bottom: 4px; }
 .product-edit-panel { margin-top: 18px; }
 .hidden { display: none !important; }
 
+/* Three-dot Row Actions Dropdown */
+.actions-menu { position: relative; display: inline-flex; }
+.actions-trigger {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--glass-subtle);
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.actions-trigger:hover { background: var(--button-hover); border-color: var(--secondary); color: var(--primary); }
+.actions-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 170px;
+  padding: 6px;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  background: var(--glass-strong);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  box-shadow: var(--shadow-pop);
+  z-index: 40;
+  display: grid;
+  gap: 2px;
+  animation: modalIn 0.14s ease;
+}
+.actions-item {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: block;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.actions-item:hover { background: var(--table-row-hover); }
+.actions-item.actions-primary { color: var(--primary); }
+.actions-item.actions-danger { color: var(--red); }
+.actions-item.actions-danger:hover { background: rgba(220, 38, 38, 0.12); }
+
 /* Responsive */
 @media (min-width: 1200px) { .stats-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @media (max-width: 1450px) {
