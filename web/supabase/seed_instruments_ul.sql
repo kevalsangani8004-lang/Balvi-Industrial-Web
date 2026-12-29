@@ -1,5 +1,19 @@
 begin;
 
+-- Fix operator precedence bug in private.set_calibration_due_date()
+create or replace function private.set_calibration_due_date()
+returns trigger language plpgsql security definer set search_path=''
+as $$
+declare v_months integer;
+begin
+  select interval_months into v_months from public.instruments where company_id=new.company_id and id=new.instrument_id;
+  if v_months is null then raise exception 'Instrument not found'; end if;
+  new.due_date := (new.calibration_date + make_interval(months=>v_months))::date;
+  return new;
+end;
+$$;
+revoke all on function private.set_calibration_due_date() from public,anon,authenticated;
+
 with data (
   code, name, instrument_type, make, serial_number, location,
   measurement_range, resolution, interval_months,
