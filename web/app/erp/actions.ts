@@ -171,13 +171,90 @@ export async function postFinishedInward(form: FormData) {
 export async function postProduction(form: FormData) {
   let consumption: unknown = [];
   try { consumption = JSON.parse(text(form,"consumption","[]")); } catch { redirect("/erp/production?error=Invalid raw-material consumption list"); }
-  return finish("/erp/production", "balvi_post_production", {
+  const productId = number(form, "product_id");
+  const produced = number(form, "quantity_produced");
+  const rejected = number(form, "rejected_quantity");
+  const accepted = Math.max(0, produced - rejected);
+  const qrMode = text(form, "qr_box_mode");
+  const qrBoxName = text(form, "qr_box_name");
+  const qrBoxLocation = text(form, "qr_box_location");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("balvi_post_production" as never, {
     p_company_id: BALVI_COMPANY_ID, p_idempotency_key: text(form,"idempotency_key"), p_production_date: text(form,"production_date",today()),
-    p_product_id: number(form,"product_id"), p_quantity_produced: number(form,"quantity_produced"), p_planned_quantity: number(form,"planned_quantity"),
-    p_rejected_quantity: number(form,"rejected_quantity"), p_ownership: text(form,"ownership"), p_owner_party: text(form,"owner_party"),
+    p_product_id: productId, p_quantity_produced: produced, p_planned_quantity: number(form,"planned_quantity"),
+    p_rejected_quantity: rejected, p_ownership: text(form,"ownership"), p_owner_party: text(form,"owner_party"),
     p_order_ref: text(form,"order_ref"), p_customer: text(form,"customer"), p_department: text(form,"department"),
     p_machine: text(form,"machine"), p_operator: text(form,"operator"), p_remarks: text(form,"remarks"), p_consumption: consumption,
-  });
+  } as never);
+  if (error) redirect(`/erp/production?error=${encodeURIComponent(error.message)}`);
+
+  let warning = "";
+  if (qrMode && accepted > 0) {
+    try {
+      const { data: product } = await supabase
+        .from("finished_products")
+        .select("id,name,unit")
+        .eq("company_id", BALVI_COMPANY_ID)
+        .eq("id", productId)
+        .single();
+      const prodName = String(product?.name ?? `Product ${productId}`);
+      const prodUnit = String(product?.unit ?? "PCS");
+
+      if (qrMode === "__new__") {
+        if (!qrBoxName) {
+          warning = "Production was saved as Unboxed, but no new QR Box name was entered.";
+        } else {
+          const { error: boxError } = await supabase.rpc("balvi_save_warehouse_box" as never, {
+            p_company_id: BALVI_COMPANY_ID,
+            p_box_id: "",
+            p_name: qrBoxName,
+            p_location: qrBoxLocation,
+            p_items: [{ product_id: productId, product_name: prodName, quantity: accepted, unit: prodUnit }],
+          } as never);
+          if (boxError) warning = `Production was saved as Unboxed, but QR Box creation failed: ${boxError.message}`;
+        }
+      } else {
+        const [{ data: box }, { data: existingItems }] = await Promise.all([
+          supabase.from("warehouse_boxes").select("id,name,location").eq("company_id", BALVI_COMPANY_ID).eq("id", qrMode).single(),
+          supabase.from("warehouse_box_items").select("product_id,product_name,quantity,unit").eq("company_id", BALVI_COMPANY_ID).eq("box_id", qrMode),
+        ]);
+        if (!box) {
+          warning = "Production was saved as Unboxed, but the selected QR Box was not found.";
+        } else {
+          const items = (existingItems ?? []).map((item) => ({
+            product_id: item.product_id,
+            product_name: String(item.product_name ?? ""),
+            quantity: Number(item.quantity ?? 0),
+            unit: String(item.unit ?? ""),
+          }));
+          const existing = items.find((i) => String(i.product_id) === String(productId));
+          if (existing) {
+            existing.quantity += accepted;
+          } else {
+            items.push({ product_id: productId, product_name: prodName, quantity: accepted, unit: prodUnit });
+          }
+          const { error: boxError } = await supabase.rpc("balvi_save_warehouse_box" as never, {
+            p_company_id: BALVI_COMPANY_ID,
+            p_box_id: String(box.id),
+            p_name: String(box.name),
+            p_location: String(box.location ?? ""),
+            p_items: items,
+          } as never);
+          if (boxError) warning = `Production was saved as Unboxed, but packing into QR Box failed: ${boxError.message}`;
+        }
+      }
+    } catch (e) {
+      warning = `Production was saved as Unboxed, but QR Box packing failed: ${e instanceof Error ? e.message : "unknown error"}`;
+    }
+  }
+
+  revalidatePath("/erp/production");
+  revalidatePath("/erp/finished-goods");
+  revalidatePath("/erp/finished-goods/finished-stock");
+  revalidatePath("/erp/finished-goods/qr-boxes");
+  revalidatePath("/erp");
+  redirect(`/erp/production?saved=1${warning ? `&warning=${encodeURIComponent(warning)}` : ""}`);
 }
 
 export async function postDispatch(form: FormData) {

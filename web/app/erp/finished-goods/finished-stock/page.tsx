@@ -84,16 +84,16 @@ export default async function FinishedStockPage() {
       <FinishedTabs />
       <div className="kpi-row section-gap">
         <Metric label="Total Finished Stock" value={formatNumber(totalStockAll)} />
-        <Metric label="Packed in QR Boxes" value={formatNumber(totalPackedAll)} tone="good" />
+        <Metric label="In Box" value={formatNumber(totalPackedAll)} tone="good" />
         <Metric
-          label="Unpacked / Loose Stock"
+          label="Unboxed"
           value={formatNumber(totalUnpackedAll)}
           tone={totalUnpackedAll < 0 ? "bad" : "warn"}
         />
       </div>
       <Panel
         title="Finished Stock"
-        description="Total Stock = Production + Inward − Dispatch. Unpacked = Total Stock − Packed in active QR Boxes."
+        description="Total Stock = Production + Inward − Dispatch. Unboxed = Total Stock − In Box."
       >
         <DataTable
           searchPlaceholder="Search records…"
@@ -113,12 +113,12 @@ export default async function FinishedStockPage() {
             },
             {
               key: "in_qr_boxes",
-              label: "In QR Boxes",
+              label: "In Box",
               render: (r) => `${formatNumber(r.in_qr_boxes)} ${String(r.unit ?? "")}`,
             },
             {
               key: "unpacked",
-              label: "Unpacked / Loose",
+              label: "Unboxed",
               render: (r) => (
                 <b style={{ color: Number(r.unpacked) < 0 ? "var(--red)" : undefined }}>
                   {formatNumber(r.unpacked)} {String(r.unit ?? "")}

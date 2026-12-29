@@ -136,7 +136,7 @@ export default async function FinishedQrBoxesPage({
 
       <div className="kpi-row section-gap">
         <Metric label="Active QR Boxes" value={totalActiveBoxes} />
-        <Metric label="Total Qty Packed in Boxes" value={formatNumber(totalPackedQty)} tone="good" />
+        <Metric label="Total In Box" value={formatNumber(totalPackedQty)} tone="good" />
       </div>
 
       <div className="dashboard-split">
@@ -182,10 +182,10 @@ export default async function FinishedQrBoxesPage({
             { key: "code", label: "Code" },
             { key: "name", label: "Product" },
             { key: "total_stock", label: "Total Stock", render: (r) => `${formatNumber(r.total_stock)} ${String(r.unit)}` },
-            { key: "packed_qty", label: "In Active QR Boxes", render: (r) => `${formatNumber(r.packed_qty)} ${String(r.unit)}` },
+            { key: "packed_qty", label: "In Box", render: (r) => `${formatNumber(r.packed_qty)} ${String(r.unit)}` },
             {
               key: "available_to_pack",
-              label: "Available to Pack",
+              label: "Unboxed",
               render: (r) => (
                 <b style={{ color: Number(r.available_to_pack) < 0 ? "var(--red)" : undefined }}>
                   {formatNumber(r.available_to_pack)} {String(r.unit)}
