@@ -118,7 +118,7 @@ export function InstrumentActionsMenu({
           <a
             role="menuitem"
             className="actions-item"
-            href={`?edit=${encodeURIComponent(id)}#edit-instrument-${encodeURIComponent(id)}`}
+            href={`?edit=${encodeURIComponent(id)}#register-instrument`}
             onClick={() => setOpen(false)}
           >
             Edit

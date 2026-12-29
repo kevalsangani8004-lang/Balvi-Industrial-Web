@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { BALVI_COMPANY_ID } from "@/lib/company";
 import { ChoiceField, DataTable, ErrorNotice, Field, Hidden, Metric, Notice, PageHeader, Panel } from "@/components/ui";
-import { saveCalibration, saveInstrument, setMasterActive } from "@/app/erp/actions";
+import { saveCalibration, saveInstrument } from "@/app/erp/actions";
 import { CsvDownload } from "@/components/csv-download";
 import { PrintButton } from "@/components/print-export";
 import { InstrumentActionsMenu } from "@/components/instrument-actions-menu";
@@ -60,6 +60,7 @@ export default async function CalibrationPage({ searchParams }: { searchParams: 
     supabase.rpc("balvi_has_permission" as never,{p_company_id:BALVI_COMPANY_ID,p_permission_key:"instruments.delete"} as never),
   ]);
   const list=(instruments??[]) as Row[]; const history=(records??[]) as Row[];
+  const editingItem = params.edit ? list.find(i => String(i.id) === params.edit) : undefined;
   const choices=list.filter(i=>i.active===true).map(i=>({value:String(i.id),label:`${i.code} · ${i.name}`}));
   const dueLimit=new Date(`${today}T00:00:00`);dueLimit.setDate(dueLimit.getDate()+30);
   const dueSoon=list.filter(i=>i.due_date && new Date(`${i.due_date}T00:00:00`)>=new Date(`${today}T00:00:00`) && new Date(`${i.due_date}T00:00:00`)<=dueLimit);
@@ -70,7 +71,9 @@ export default async function CalibrationPage({ searchParams }: { searchParams: 
     {(instrumentError||recordError)&&<Notice kind="warn">Some calibration data could not be loaded: {(instrumentError??recordError)?.message}. Check migrations and read permissions.</Notice>}
     <div className="kpi-row section-gap"><Metric label="Active instruments" value={list.filter(i=>i.active===true).length}/><Metric label="Overdue" value={overdue.length} tone={overdue.length?"bad":"good"}/><Metric label="Due in 30 days" value={dueSoon.length} tone={dueSoon.length?"warn":"good"}/><Metric label="History records" value={history.length}/></div>
     <div className="section-gap">
-      <Panel title="Register / Edit Instrument" description="Maintain the equipment master and calibration interval."><InstrumentForm/></Panel>
+      <div id="register-instrument">
+        <Panel title={editingItem ? `Edit Instrument — ${editingItem.code}` : "Register / Edit Instrument"} description="Maintain the equipment master and calibration interval." actions={editingItem ? <a className="button small" href="/erp/calibration">＋ New Instrument</a> : undefined}><InstrumentForm item={editingItem}/></Panel>
+      </div>
       <div id="record-calibration">
         <Panel title="Record Calibration Event" description="The next due date is calculated from the calibration date plus the instrument interval.">
           {choices.length?<form action={saveCalibration} className="form-stack"><div className="form-grid">
@@ -184,7 +187,6 @@ export default async function CalibrationPage({ searchParams }: { searchParams: 
           empty="No instruments registered."
         />
       </Panel>
-      <Panel title="Edit instrument details" description="Expand an instrument to update its master data."><div className="notice-list">{list.map(i=><details key={String(i.id)} id={`edit-instrument-${i.id}`} open={params.edit===String(i.id)} className="panel" style={{margin:0,padding:"12px 14px",boxShadow:"none"}}><summary style={{cursor:"pointer",fontWeight:700,fontSize:12}}>{i.code} · {i.name}{i.active===true?"":" · Inactive"}</summary><div className="divider"/><InstrumentForm item={i}/>{canDeactivate&&<form action={setMasterActive} className="button-row section-gap"><Hidden name="entity" value="instruments"/><Hidden name="text_id" value={String(i.id)}/><Hidden name="active" value={i.active===true?"false":"true"}/><button className="button small" type="submit">{i.active===true?"Deactivate instrument":"Reactivate instrument"}</button></form>}</details>)}</div></Panel>
       <Panel title="Calibration History" description="Latest 2,000 records visible to your role." actions={<><CsvDownload filename="BIC_Calibration_History.csv" rows={history as unknown as Record<string,unknown>[]}/><PrintButton label="Print History"/></>}><DataTable searchPlaceholder="Search calibration, certificate, agency…" rows={history.map(h=>{const inst=list.find(i=>String(i.id)===String(h.instrument_id));return {...h,instrument_label:inst?`${inst.code} · ${inst.name}`:String(h.instrument_id)};})} columns={[
         {key:"calibration_date",label:"Date"},{key:"instrument_label",label:"Instrument",render:r=><b>{String(r.instrument_label)}</b>},{key:"result",label:"Result"},{key:"due_date",label:"Next due"},{key:"agency",label:"Agency"},{key:"certificate",label:"Certificate"},
       ]} empty="No calibration records have been saved."/></Panel>
